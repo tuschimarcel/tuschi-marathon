@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marathon Quest Berlin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday + Spiel: ein Trainingsspiel, das man jeden Tag öffnet
+   IDEA die Berliner Marathonstrecke mit ihrer blauen Ideallinie, dazu die Startnummer am Shirt
+   PICTURE Asphaltband mit Streckenlinie: 42 Level = 42 Kilometer, dein Token steht bei deinem Level; daneben die Startnummer mit XP
+   COLOUR Asphalt #24272c, Beton-Weiß, Ideallinien-Blau, Startnummern-Rot als Akzent für XP und Rang S
+   TYPE Barlow Condensed (Startnummer, Zahlen, Titel) + Barlow (Text)
+   LAYOUT Laptop: Band (Startnummer | Strecke), darunter Heute-Karte | Ziel + Quests, dann Woche; Handy: Startnummer, Strecke, Heute, Ziel, Woche */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ed,#141619);--card:light-dark(#fff,#1e2125);--ink:light-dark(#16181c,#eceef1);--mute:light-dark(#596069,#9ba2ab);--line:light-dark(#dcdad3,#31353b);--soft:light-dark(#ebe9e3,#272a30);--blue:light-dark(#1452f0,#5d8fff);--hot:light-dark(#e63a17,#ff6b48);--asph:#24272c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.muted{color:var(--mute)}
+.nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--asph);color:#fff}
+.top .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 24px/1 "Barlow Condensed",sans-serif}
+.brand svg{width:26px;height:26px}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.1);white-space:nowrap}
+.store{margin-left:auto;font-size:13px;color:#b9bfc7}
+.syncw{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sbtn{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--hot);color:#fff;font:700 15px Barlow,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.sbtn:disabled{background:#3a3e45;color:#cfd4da;cursor:default}
+.sbtn svg{width:16px;height:16px}
+.sbtn .spin{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.syncst{font-size:13px;color:#d5dae0;max-width:30ch}
+.syncst.warn{color:#ffb4a3}
+@media(max-width:600px){.store{display:none}.syncw{width:100%;flex-wrap:nowrap}.syncst{max-width:none;flex:1}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;color:#cfd4da;text-decoration:none;padding:10px 14px;font-weight:600;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current]{color:#fff;border-bottom-color:var(--hot)}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#heute"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 20 C8 20 8 6 13 6 S18 20 23 20" fill="none" stroke="#5d8fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="13" cy="6" r="3.4" fill="#ff6b48"/></svg>Marathon Quest</a>
+    <span class="chip" id="countdown">Berlin · 26.09.2027</span>
+    <span class="store" id="store">Lade Daten …</span>
+    <span class="syncw"><button class="sbtn" id="syncbtn" data-act="sync" title="Holt neue Aktivitäten aus Garmin Connect über deinen Mac"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.2 4.6M2.5 9.5a5.5 5.5 0 0 0 10.3 1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 1.5v3.4h3.4M13 14.5v-3.4H9.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Garmin-Sync</span></button><span class="syncst" id="syncst" role="status" aria-live="polite"></span></span>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Bereiche">
+    <a href="#heute">Heute</a><a href="#plan">Plan</a><a href="#log">Läufe</a><a href="#ziel">Ziel</a><a href="#erfolge">Erfolge</a><a href="#uebungen">Übungen</a><a href="#garmin">Garmin</a>
+  </nav>
+</header>
+
+<style>
+.hero{background:var(--asph);color:#fff;padding:10px 0 22px}
+.hero .wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:stretch}
+.course{position:relative;min-height:230px}
+.course svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.course text{font:600 13px Barlow,sans-serif;fill:#d5dae0}
+.bib{background:#fbfbf9;color:#16181c;border-radius:8px;padding:0 0 14px;position:relative;overflow:hidden;align-self:center}
+.bib .pin{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--asph);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.bib .strip{background:var(--hot);color:#fff;font:700 13px/1 Barlow;padding:8px 16px;display:flex;justify-content:space-between}
+.bib .num{font:800 clamp(64px,9vw,92px)/.9 "Barlow Condensed";letter-spacing:-.03em;padding:10px 16px 0}
+.bib .ttl{font:700 22px/1.1 "Barlow Condensed";padding:2px 16px 0}
+.bib .who{font-size:13px;color:#5b6169;padding:0 16px}
+.xpbar{height:9px;background:#e4e2db;border-radius:5px;margin:10px 16px 4px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--hot);border-radius:5px;transition:width .8s}
+.bib .xpt{font-size:13px;color:#454b53;padding:0 16px}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pl 2.4s ease-out infinite}
+@keyframes pl{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.bib{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end}.bib .strip{grid-column:1/-1}.bib .num{grid-row:2/5}.bib .xpbar,.bib .xpt{grid-column:2}.course{min-height:190px}}
+</style>
+
+<main>
+<section id="v-heute" class="view">
+  <div class="hero">
+    <div class="wrap">
+      <div class="bib" id="bib"><span class="pin" style="left:8px;top:40px"></span></div>
+      <div class="course"><svg id="course" role="img" aria-label="Dein Fortschritt auf der Marathonstrecke"></svg></div>
+    </div>
+  </div>
+  <style>
+  .g2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;margin-top:22px}
+  .col{display:grid;gap:20px;align-content:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .card h2{font-size:26px}
+  .kick{font-size:14px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px}
+  .unit+.unit{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}
+  .unit h1{font-size:clamp(32px,4.4vw,46px)}
+  .mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:14px 0}
+  .met{background:var(--soft);border-radius:10px;padding:8px 12px}
+  .met b{display:block;font:700 22px/1.15 "Barlow Condensed";white-space:nowrap}
+  .met span{font-size:13px;color:var(--mute)}
+  .det{margin:6px 0 12px}
+  .seg{font-size:15px;border-left:3px solid var(--blue);padding-left:10px;margin:8px 0}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.hot{background:var(--hot)}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:15px}
+  .stamp{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;font:800 26px/1 "Barlow Condensed";border:3px solid currentColor;transform:rotate(-8deg)}
+  .stamp.sm{width:32px;height:32px;font-size:18px;border-width:2px}
+  .r-S{color:var(--hot)}.r-A{color:var(--blue)}.r-B{color:var(--ink)}.r-C,.r-D,.r-–{color:var(--mute)}
+  .res{display:flex;gap:14px;align-items:center;margin:12px 0}
+  .res .xp{font:800 40px/1 "Barlow Condensed";color:var(--hot)}
+  .ex{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  .ex div{display:grid}.ex span{font-size:14px;color:var(--mute)}
+  .vid{flex:none;font-weight:600;font-size:15px;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid var(--line);text-decoration:none}
+  ul.exl{list-style:none;margin:8px 0 0;padding:0}
+  .bonus{margin-top:18px;background:var(--soft);border-radius:12px;padding:14px 16px}
+  .bonus h3{font-size:21px}
+  .gbar{position:relative;height:14px;background:var(--soft);border-radius:7px;margin:16px 0 6px}
+  .gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);border-radius:7px;transition:width .8s}
+  .gbar .soll{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+  .gl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);gap:8px}
+  .big{font:800 clamp(34px,5vw,48px)/1 "Barlow Condensed"}
+  .row2{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+  .qline{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;margin:8px 0}
+  .mbar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--blue)}
+  .streak{display:flex;gap:12px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .streak b{font:800 34px/1 "Barlow Condensed"}
+  .note{font-size:14px;color:var(--mute);margin-top:8px}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 6px;min-height:92px;text-align:center;cursor:pointer;display:grid;align-content:start;gap:3px}
+  .day .dn{font-size:13px;color:var(--mute)}
+  .day b{font:700 18px/1.1 "Barlow Condensed"}
+  .day small{font-size:13px;color:var(--mute);line-height:1.2}
+  .day.today{border:2px solid var(--hot)}
+  .day.miss b{text-decoration:line-through;color:var(--mute)}
+  .day.rest{background:transparent;cursor:default}
+  .day .stamp{margin:2px auto 0}
+  .sec{margin-top:30px}
+  .sec>h2{font-size:28px}
+  .list{display:grid;gap:8px;margin-top:10px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%}
+  .item .nm{font-weight:600}
+  .item .st{font-size:14px;color:var(--mute)}
+  .item .xpv{font:800 24px/1 "Barlow Condensed";color:var(--hot);white-space:nowrap;text-align:right}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--mute);margin-left:6px;vertical-align:2px}
+  .tag.warn{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}
+  .tag.ok{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+  tr.curw td{background:color-mix(in srgb,var(--hot) 7%,transparent)}
+  .empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--mute)}
+  @media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:520px){.day{min-height:84px;padding:6px 2px}.day b{font-size:16px}.day small{font-size:12px}.card{padding:16px}.qline{grid-template-columns:6em minmax(0,1fr) auto}}
+  </style>
+  <div class="wrap">
+    <div class="g2">
+      <div class="card" id="today"></div>
+      <div class="col"><div class="card" id="goalcard"></div><div class="card" id="questcard"></div></div>
+    </div>
+    <div class="sec"><h2 id="weekh">Diese Woche</h2><div class="week" id="week"></div></div>
+    <div class="sec"><h2>Zuletzt</h2><div class="list" id="recent"></div></div>
+  </div>
+</section>
+
+<style>
+.vhead{padding:26px 0 8px}
+.vhead h1{font-size:clamp(32px,4.4vw,46px)}
+.vhead p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.fig{position:relative;min-height:220px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:500 13px Barlow,sans-serif;fill:var(--mute)}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+details.wk{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:8px}
+details.wk>summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+details.wk>summary::-webkit-details-marker{display:none}
+.wn{font:800 26px/1 "Barlow Condensed";width:2.2em}
+.wt{font-weight:600}.wt small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.qb{font-size:14px;font-weight:600;white-space:nowrap}
+.qb.ok{color:var(--blue)}
+.urow{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.urow:hover{background:var(--soft)}
+.urow .ud{font-size:14px;color:var(--mute)}
+.urow .un{font-weight:600;display:block}
+.urow .ux{font-size:14px;color:var(--mute);margin-top:2px;display:block}
+.urow .us{text-align:right;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.urow.cur{background:color-mix(in srgb,var(--hot) 7%,transparent)}
+.hint{margin:0;padding:10px 16px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.parts{display:grid;gap:8px;margin-top:10px}
+.part{display:grid;grid-template-columns:10.5em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px}
+.part .pi{grid-column:2/4;color:var(--mute);font-size:13px;margin-top:-6px}
+.part .pv{text-align:right;font-weight:600}
+.formula{font-size:14px;color:var(--mute);margin-top:10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.fbtn{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:800 30px/1.05 "Barlow Condensed";white-space:nowrap}
+.stat span{font-size:14px;color:var(--mute)}
+.exp{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;margin-top:-10px;padding:14px 16px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.lock{display:flex;gap:14px;align-items:flex-start}
+.lock svg{flex:none}
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.lv{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.lv b{font:800 22px/1 "Barlow Condensed"}
+.lv span{display:block;font-size:13px;color:var(--mute)}
+.lv.got{background:color-mix(in srgb,var(--blue) 12%,var(--card));border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
+.lv.now{border:2px solid var(--hot)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.badge.off{opacity:.62}
+.badge b{display:block}.badge span{font-size:13px;color:var(--mute)}
+.excard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.excard h3{font-size:22px}
+.excard .dose{font-weight:600;font-size:15px}
+.excard p{margin:0;font-size:15px;color:var(--mute)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;margin-top:10px}
+.drop.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.field{display:grid;gap:4px;margin-top:12px}
+.field label{font-size:14px;font-weight:600}
+.inp{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);width:100%}
+textarea.inp{min-height:110px;font:13px/1.4 ui-monospace,monospace}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+ol.steps{margin:8px 0 0;padding-left:22px}ol.steps li{margin:4px 0}
+.msg{margin-top:10px;font-size:15px}
+</style>
+<section id="v-plan" class="view" hidden></section>
+<section id="v-log" class="view" hidden></section>
+<section id="v-ziel" class="view" hidden></section>
+<section id="v-erfolge" class="view" hidden></section>
+<section id="v-uebungen" class="view" hidden></section>
+<section id="v-garmin" class="view" hidden></section>
+</main>
+
+<style>
+footer{margin:40px 0 0;padding:20px 0 30px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(10,12,15,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.panel{background:var(--card);border-radius:14px;width:min(600px,100%);max-height:calc(100% - 8px);overflow:auto;padding:20px}
+.panel h2{font-size:30px}
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.segs label{position:relative;flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:10px;padding:0 12px;cursor:pointer;font-weight:600;font-size:15px}
+.segs input{position:absolute;opacity:0;pointer-events:none}
+.segs input:checked+span{color:var(--blue)}
+.segs label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.segs label:has(input:focus-visible){outline:3px solid var(--blue)}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.prev{margin-top:16px;background:var(--soft);border-radius:12px;padding:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;background:var(--asph);color:#fff;border-radius:12px;padding:12px 18px;display:flex;gap:12px;align-items:center;z-index:30;transition:transform .35s;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast b{font:800 26px/1 "Barlow Condensed";color:#ff7a5a}
+.lvlup{text-align:center}
+.lvlup .big{font-size:84px;color:var(--hot)}
+#tip{position:fixed;pointer-events:none;background:var(--asph);color:#fff;font-size:13px;padding:6px 9px;border-radius:7px;z-index:40;display:none;max-width:240px}
+@media(max-width:600px){.modal{padding:0;place-items:end stretch}.panel{border-radius:14px 14px 0 0;max-height:92%}}
+</style>
+<footer><div class="wrap">Plan, Tempo- und Pulsbereiche aus deiner Excel „Marathonplan Berlin 2027 – 3 30 h“. Prognosen nach der Daniels-Formel wie im Tab „Tempo“. Video-Links öffnen eine YouTube-Suche zur Übung.</div></footer>
+<div class="modal" id="modal" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="mh"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.MQ_SUPA={url:'https://nheggcqmsplotpflrcew.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5oZWdnY3Ftc3Bsb3RwZmxyY2V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1Nzk1MjcsImV4cCI6MjExMjE1NTUyN30.-J_PkMXIGnH6y77z3i2dlrM0Y8fljKPFk0nTdSFRURg'};</script>
+<script>window.PLAN=[{"w":0,"d":"2026-12-04","u":"Locker 4 km","km":4,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Erster Lauf nach 6 Wochen: ca. 25 min, nur Gefühl zurückholen.","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":0,"d":"2026-12-06","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Ca. 30 min. Danach 10 min Mobilität.","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":1,"d":"2026-12-08","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Nach der Uni (ab 15:15).","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":1,"d":"2026-12-09","u":"Kraft & Stabi (30 min)","km":null,"det":"Einstieg im Studio: 2 Runden Kniebeugen, Ausfallschritte, Wadenheben, Glute Bridge je 12–15 Wdh., Plank und Seitstütz je 30 s. Sauber statt schwer. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":1,"d":"2026-12-10","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Vormittags vor der Uni (ab 12 Uhr).","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":1,"d":"2026-12-13","u":"Langer Lauf 7 km","km":7,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"1 · Wiedereinstieg","z":"Lang","t":"Lang"},{"w":2,"d":"2026-12-15","u":"Locker 6 km + 4 Steigerungen","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 4× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"1 · Wiedereinstieg","z":"Locker+Stg","t":"Locker"},{"w":2,"d":"2026-12-16","u":"Kraft & Stabi (30 min)","km":null,"det":"Einstieg im Studio: 2 Runden Kniebeugen, Ausfallschritte, Wadenheben, Glute Bridge je 12–15 Wdh., Plank und Seitstütz je 30 s. Sauber statt schwer. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":2,"d":"2026-12-17","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":2,"d":"2026-12-18","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":2,"d":"2026-12-20","u":"Langer Lauf 9 km","km":9,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"1 · Wiedereinstieg","z":"Lang","t":"Lang"},{"w":3,"d":"2026-12-22","u":"Locker 7 km + 6 Steigerungen","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 6× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"1 · Wiedereinstieg","z":"Locker+Stg","t":"Locker"},{"w":3,"d":"2026-12-23","u":"Kraft & Stabi (30 min)","km":null,"det":"Einstieg im Studio: 2 Runden Kniebeugen, Ausfallschritte, Wadenheben, Glute Bridge je 12–15 Wdh., Plank und Seitstütz je 30 s. Sauber statt schwer. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":3,"d":"2026-12-24","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Heiligabend – am besten vormittags.","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":3,"d":"2026-12-25","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken). Feiertag – optional.","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":3,"d":"2026-12-27","u":"Langer Lauf 11 km","km":11,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Vormittags laufen, ab 15 Uhr bist du verabredet.","ph":"1 · Wiedereinstieg","z":"Lang","t":"Lang"},{"w":4,"d":"2026-12-29","u":"Locker 6 km + 6 Steigerungen","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 6× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"1 · Wiedereinstieg","z":"Locker+Stg","t":"Locker"},{"w":4,"d":"2026-12-30","u":"Kraft & Stabi (30 min)","km":null,"det":"Einstieg im Studio: 2 Runden Kniebeugen, Ausfallschritte, Wadenheben, Glute Bridge je 12–15 Wdh., Plank und Seitstütz je 30 s. Sauber statt schwer. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":4,"d":"2026-12-31","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Silvester – vormittags.","ph":"1 · Wiedereinstieg","z":"Locker","t":"Locker"},{"w":4,"d":"2027-01-01","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken). Neujahr – optional.","ph":"1 · Wiedereinstieg","z":"Kraft","t":"Kraft"},{"w":4,"d":"2027-01-03","u":"Langer Lauf 10 km","km":10,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"1 · Wiedereinstieg","z":"Lang","t":"Lang"},{"w":5,"d":"2027-01-05","u":"Locker 8 km + 6 Steigerungen","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 6× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben. Di ist uni-frei.","ph":"2 · Grundlage","z":"Locker+Stg","t":"Locker"},{"w":5,"d":"2027-01-06","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":5,"d":"2027-01-07","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Vor oder nach der Uni (7:30–12 Uhr).","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":5,"d":"2027-01-08","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":5,"d":"2027-01-10","u":"Langer Lauf 13 km","km":13,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":6,"d":"2027-01-12","u":"5-km-Test","km":9,"det":"2 km einlaufen + 4 Steigerungen, dann 5 km so schnell wie gleichmäßig möglich (Bahn, Tempelhofer Feld oder Laufband 1 %), 2 km auslaufen. Zeit im Tab „Tempo“ bei Testzeit eintragen – alle Tempobereiche passen sich an.","ph":"2 · Grundlage","z":"Test","t":"Test"},{"w":6,"d":"2027-01-14","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":6,"d":"2027-01-14","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken). Heute statt Mi (Mi Uni bis 19:45).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":6,"d":"2027-01-17","u":"Langer Lauf 14 km","km":14,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":7,"d":"2027-01-19","u":"Fahrtspiel 8× 1 min","km":9,"det":"2 km einlaufen, dann 8× 1 min zügig (ca. 10-km-Tempo) mit 1 min locker traben, 2–3 km auslaufen. Bei Glätte oder Dunkelheit gern aufs Laufband (1 % Steigung).","ph":"2 · Grundlage","z":"10K","t":"Qualität"},{"w":7,"d":"2027-01-21","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":7,"d":"2027-01-21","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken). Heute statt Mi.","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":7,"d":"2027-01-23","u":"Locker 4 km","km":4,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. 4. Lauf: kurz und locker.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":7,"d":"2027-01-24","u":"Langer Lauf 14 km","km":14,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":8,"d":"2027-01-26","u":"Locker 8 km + 6 Steigerungen","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 6× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"2 · Grundlage","z":"Locker+Stg","t":"Locker"},{"w":8,"d":"2027-01-27","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":8,"d":"2027-01-28","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":8,"d":"2027-01-29","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":8,"d":"2027-01-31","u":"Langer Lauf 13 km","km":13,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":9,"d":"2027-02-02","u":"Bergläufe 10× 45 s","km":9,"det":"2 km einlaufen, 10× 45 s zügig bergauf (Laufband 6 % oder Teufelsberg/Kreuzberg), locker zurück traben, 2 km auslaufen. Kräftigt Waden und Hüfte – sauber und aufrecht laufen.","ph":"2 · Grundlage","z":"Stg","t":"Qualität"},{"w":9,"d":"2027-02-03","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":9,"d":"2027-02-04","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":9,"d":"2027-02-06","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":9,"d":"2027-02-07","u":"Langer Lauf 15 km","km":15,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":10,"d":"2027-02-09","u":"Schwelle 3× 10 min","km":10,"det":"2 km einlaufen + 4 Steigerungen, 3× 10 min im Schwellentempo mit 2 min Trabpause, 2 km auslaufen. Bei Glätte oder Dunkelheit gern aufs Laufband (1 % Steigung).","ph":"2 · Grundlage","z":"Schwelle","t":"Qualität"},{"w":10,"d":"2027-02-10","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":10,"d":"2027-02-11","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":10,"d":"2027-02-12","u":"Kraft kurz (20–30 min)","km":null,"det":"Kurz (20–30 min): Rumpf und Hüfte – Seitstütz, Dead Bug, Clamshells, einbeiniges Wadenheben, Glute Bridge. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":10,"d":"2027-02-13","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":10,"d":"2027-02-14","u":"Langer Lauf 16 km","km":16,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":11,"d":"2027-02-16","u":"Intervalle 5× 1000 m","km":10,"det":"2 km einlaufen + 4 Steigerungen, 5× 1000 m im Intervalltempo mit 2 min Trabpause, 2 km auslaufen. Bei Glätte oder Dunkelheit gern aufs Laufband (1 % Steigung).","ph":"2 · Grundlage","z":"Intervall","t":"Qualität"},{"w":11,"d":"2027-02-17","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":11,"d":"2027-02-18","u":"Locker 9 km","km":9,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":11,"d":"2027-02-20","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":11,"d":"2027-02-21","u":"Langer Lauf 18 km","km":18,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":12,"d":"2027-02-23","u":"Fahrtspiel 6× 1 min","km":8,"det":"2 km einlaufen, 6× 1 min zügig mit 1 min locker, 2 km auslaufen. Locker bleiben, Entlastungswoche.","ph":"2 · Grundlage","z":"10K","t":"Qualität"},{"w":12,"d":"2027-02-24","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"2 · Grundlage","z":"Kraft","t":"Kraft"},{"w":12,"d":"2027-02-25","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Locker","t":"Locker"},{"w":12,"d":"2027-02-28","u":"Langer Lauf 16 km","km":16,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"2 · Grundlage","z":"Lang","t":"Lang"},{"w":13,"d":"2027-03-02","u":"Schwelle 2× 15 min","km":11,"det":"2 km einlaufen + 4 Steigerungen, 2× 15 min Schwelle mit 3 min Trabpause, 2 km auslaufen.","ph":"3 · Halbmarathon-Block","z":"Schwelle","t":"Qualität"},{"w":13,"d":"2027-03-03","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"3 · Halbmarathon-Block","z":"Kraft","t":"Kraft"},{"w":13,"d":"2027-03-04","u":"Locker 9 km","km":9,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":13,"d":"2027-03-06","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":13,"d":"2027-03-07","u":"Langer Lauf 18 km","km":18,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"3 · Halbmarathon-Block","z":"Lang","t":"Lang"},{"w":14,"d":"2027-03-09","u":"3× 3 km im HM-Tempo","km":12,"det":"2 km einlaufen + 4 Steigerungen, 3× 3 km im Halbmarathontempo mit 2 min Trabpause, 1 km auslaufen.","ph":"3 · Halbmarathon-Block","z":"HM","t":"Qualität"},{"w":14,"d":"2027-03-10","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"3 · Halbmarathon-Block","z":"Kraft","t":"Kraft"},{"w":14,"d":"2027-03-11","u":"Locker 9 km","km":9,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":14,"d":"2027-03-13","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":14,"d":"2027-03-14","u":"Langer Lauf 20 km","km":20,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"3 · Halbmarathon-Block","z":"Lang","t":"Lang"},{"w":15,"d":"2027-03-16","u":"Schwelle 3× 12 min","km":12,"det":"2 km einlaufen + 4 Steigerungen, 3× 12 min Schwelle mit 2 min Trabpause, 2 km auslaufen.","ph":"3 · Halbmarathon-Block","z":"Schwelle","t":"Qualität"},{"w":15,"d":"2027-03-17","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"3 · Halbmarathon-Block","z":"Kraft","t":"Kraft"},{"w":15,"d":"2027-03-18","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":15,"d":"2027-03-20","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":15,"d":"2027-03-21","u":"Langer Lauf 22 km","km":22,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde). Die letzten 3 km dürfen zügig sein.","ph":"3 · Halbmarathon-Block","z":"Lang","t":"Lang"},{"w":16,"d":"2027-03-23","u":"6× 1 km im HM-Tempo","km":10,"det":"2 km einlaufen, 6× 1 km im Halbmarathontempo mit 90 s Trabpause, 2 km auslaufen. Kontrolliert, nicht schneller.","ph":"3 · Halbmarathon-Block","z":"HM","t":"Qualität"},{"w":16,"d":"2027-03-24","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"3 · Halbmarathon-Block","z":"Kraft","t":"Kraft"},{"w":16,"d":"2027-03-25","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"3 · Halbmarathon-Block","z":"Locker","t":"Locker"},{"w":16,"d":"2027-03-28","u":"Langer Lauf 18 km","km":18,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde). Ostersonntag.","ph":"3 · Halbmarathon-Block","z":"Lang","t":"Lang"},{"w":17,"d":"2027-03-30","u":"Locker 8 km mit 3× 1 km HM-Tempo","km":8,"det":"Locker einlaufen, 3× 1 km im HM-Tempo mit 2 min Trabpause, locker auslaufen. Nur Tempogefühl holen.","ph":"3 · Halbmarathon-Block","z":"Locker+HM","t":"Qualität"},{"w":17,"d":"2027-03-31","u":"Stabi & Mobilität (20 min)","km":null,"det":"Nur leicht: Rumpf, Mobilität, Wadenheben mit Körpergewicht (20 min), kein schweres Beintraining.","ph":"3 · Halbmarathon-Block","z":"Kraft","t":"Kraft"},{"w":17,"d":"2027-04-01","u":"Locker 7 km + 4 Steigerungen","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 4× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"3 · Halbmarathon-Block","z":"Locker+Stg","t":"Locker"},{"w":17,"d":"2027-04-03","u":"Locker 4 km + 3 Steigerungen","km":4,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 3× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben. Kurze Aktivierung am Tag vor dem Rennen (optional).","ph":"3 · Halbmarathon-Block","z":"Locker+Stg","t":"Locker"},{"w":17,"d":"2027-04-04","u":"Halbmarathon (Test)","km":23,"det":"2 km einlaufen, dann 21,1 km. Erste 5 km bewusst ruhig im HM-Tempo, ab km 15 laufen lassen. Checkpunkt für 3:30: unter 1:46 h = auf Kurs, 1:46–1:50 h = eher 3:35–3:40. Zeit danach im Tab „Tempo“ eintragen (Distanz 21,0975).","ph":"3 · Halbmarathon-Block","z":"HM","t":"Test"},{"w":18,"d":"2027-04-06","u":"Regeneration 6 km","km":6,"det":"Ganz locker, das Tempo ist egal – nur Durchblutung.","ph":"4 · Aufbau","z":"REKOM","t":"Locker"},{"w":18,"d":"2027-04-07","u":"Stabi & Mobilität (20 min)","km":null,"det":"Nur leicht: Rumpf, Mobilität, Wadenheben mit Körpergewicht (20 min), kein schweres Beintraining. Erholungswoche nach dem Halbmarathon.","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":18,"d":"2027-04-08","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":18,"d":"2027-04-11","u":"Langer Lauf 14 km","km":14,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Locker, kein Tempo.","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":19,"d":"2027-04-13","u":"Intervalle 6× 1000 m","km":11,"det":"2 km einlaufen + 4 Steigerungen, 6× 1000 m im Intervalltempo mit 2 min Trabpause, 2 km auslaufen.","ph":"4 · Aufbau","z":"Intervall","t":"Qualität"},{"w":19,"d":"2027-04-14","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":19,"d":"2027-04-15","u":"Locker 9 km","km":9,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":19,"d":"2027-04-17","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":19,"d":"2027-04-18","u":"Langer Lauf 17 km","km":17,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":20,"d":"2027-04-20","u":"Schwelle 4× 2 km","km":12,"det":"2 km einlaufen + 4 Steigerungen, 4× 2 km Schwelle mit 2 min Trabpause, 1 km auslaufen.","ph":"4 · Aufbau","z":"Schwelle","t":"Qualität"},{"w":20,"d":"2027-04-21","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":20,"d":"2027-04-22","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":20,"d":"2027-04-24","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":20,"d":"2027-04-25","u":"Langer Lauf 19 km","km":19,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":21,"d":"2027-04-27","u":"Intervalle 5× 1200 m","km":11,"det":"2 km einlaufen + 4 Steigerungen, 5× 1200 m im Intervalltempo mit 2:30 min Trabpause, 2 km auslaufen.","ph":"4 · Aufbau","z":"Intervall","t":"Qualität"},{"w":21,"d":"2027-04-28","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":21,"d":"2027-04-29","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":21,"d":"2027-05-01","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":21,"d":"2027-05-02","u":"Langer Lauf 23 km","km":23,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde). Die letzten 5 km im Marathonrenntempo (MRT).","ph":"4 · Aufbau","z":"Lang+MRT","t":"Lang"},{"w":22,"d":"2027-05-04","u":"Fahrtspiel 10× 1 min","km":9,"det":"2 km einlaufen, 10× 1 min zügig mit 1 min locker, 2 km auslaufen.","ph":"4 · Aufbau","z":"10K","t":"Qualität"},{"w":22,"d":"2027-05-05","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":22,"d":"2027-05-06","u":"Locker 8 km","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":22,"d":"2027-05-08","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":22,"d":"2027-05-09","u":"Langer Lauf 16 km","km":16,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":23,"d":"2027-05-11","u":"Schwelle 2× 5 km","km":14,"det":"2 km einlaufen + 4 Steigerungen, 2× 5 km Schwelle mit 3 min Trabpause, 2 km auslaufen.","ph":"4 · Aufbau","z":"Schwelle","t":"Qualität"},{"w":23,"d":"2027-05-12","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":23,"d":"2027-05-13","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":23,"d":"2027-05-15","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":23,"d":"2027-05-16","u":"Langer Lauf 22 km","km":22,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":24,"d":"2027-05-18","u":"Intervalle 6× 1000 m","km":11,"det":"2 km einlaufen + 4 Steigerungen, 6× 1000 m im Intervalltempo mit 2 min Trabpause, 2 km auslaufen.","ph":"4 · Aufbau","z":"Intervall","t":"Qualität"},{"w":24,"d":"2027-05-19","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":24,"d":"2027-05-20","u":"Locker 11 km","km":11,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":24,"d":"2027-05-22","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":24,"d":"2027-05-23","u":"Langer Lauf 26 km","km":26,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Darin 2× 5 km im MRT (ab km 8 und km 17), dazwischen locker.","ph":"4 · Aufbau","z":"Lang+MRT","t":"Lang"},{"w":25,"d":"2027-05-25","u":"Tempodauerlauf 30 min","km":11,"det":"2 km einlaufen + 4 Steigerungen, 30 min am Stück im Schwellentempo, 2–3 km auslaufen.","ph":"4 · Aufbau","z":"Schwelle","t":"Qualität"},{"w":25,"d":"2027-05-26","u":"Kraft & Stabi (40 min)","km":null,"det":"Kniebeuge oder Goblet Squat, rumänisches Kreuzheben, Bulgarian Split Squat, Wadenheben, Hip Thrust je 3×8–10 (Gewicht steigern) + Rumpf: Plank, Seitstütz, Dead Bug. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":25,"d":"2027-05-27","u":"Locker 11 km","km":11,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":25,"d":"2027-05-29","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"4 · Aufbau","z":"Locker","t":"Locker"},{"w":25,"d":"2027-05-30","u":"Langer Lauf 25 km","km":25,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Ab ca. 75 min Kohlenhydrate üben (Gel oder Getränk, 30–60 g pro Stunde).","ph":"4 · Aufbau","z":"Lang","t":"Lang"},{"w":26,"d":"2027-06-01","u":"Locker 8 km + 6 Steigerungen","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 6× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"4 · Aufbau","z":"Locker+Stg","t":"Locker"},{"w":26,"d":"2027-06-02","u":"Stabi & Mobilität (20 min)","km":null,"det":"Nur leicht: Rumpf, Mobilität, Wadenheben mit Körpergewicht (20 min), kein schweres Beintraining.","ph":"4 · Aufbau","z":"Kraft","t":"Kraft"},{"w":26,"d":"2027-06-03","u":"Locker 7 km + 4 Steigerungen","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 4× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"4 · Aufbau","z":"Locker+Stg","t":"Locker"},{"w":26,"d":"2027-06-05","u":"10-km-Test","km":14,"det":"2 km einlaufen + Steigerungen, 10 km Wettkampf oder solo (gleichmäßig, letzte 2 km alles), 2 km auslaufen. Checkpunkt für 3:30: unter 46 min = auf Kurs, 46–48 min = eher 3:35–3:40. Zeit im Tab „Tempo“ eintragen (Distanz 10).","ph":"4 · Aufbau","z":"Test","t":"Test"},{"w":26,"d":"2027-06-06","u":"Regeneration 10 km","km":10,"det":"Ganz locker, das Tempo ist egal – nur Durchblutung. Locker ausrollen nach dem Test.","ph":"4 · Aufbau","z":"REKOM","t":"Locker"},{"w":27,"d":"2027-06-08","u":"Schwelle 3× 12 min","km":12,"det":"2 km einlaufen + 4 Steigerungen, 3× 12 min Schwelle mit 2 min Trabpause, 2 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Schwelle","t":"Qualität"},{"w":27,"d":"2027-06-09","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":27,"d":"2027-06-10","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":27,"d":"2027-06-12","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":27,"d":"2027-06-13","u":"Langer Lauf 24 km","km":24,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":28,"d":"2027-06-15","u":"MRT 2× 5 km","km":15,"det":"2 km einlaufen, 2× 5 km im Marathonrenntempo mit 1 km locker dazwischen, 2 km auslaufen. Tempo genau treffen, nicht schneller.","ph":"5 · Marathon-spezifisch","z":"MRT","t":"Qualität"},{"w":28,"d":"2027-06-16","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":28,"d":"2027-06-17","u":"Locker 11 km","km":11,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":28,"d":"2027-06-19","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":28,"d":"2027-06-20","u":"Langer Lauf 26 km","km":26,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":29,"d":"2027-06-22","u":"Intervalle 5× 1200 m","km":12,"det":"2 km einlaufen + 4 Steigerungen, 5× 1200 m im Intervalltempo mit 2:30 min Trabpause, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Intervall","t":"Qualität"},{"w":29,"d":"2027-06-23","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":29,"d":"2027-06-24","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":29,"d":"2027-06-26","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":29,"d":"2027-06-27","u":"Langer Lauf 28 km","km":28,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Darin 3× 5 km im MRT mit je 1 km locker dazwischen (ab ca. km 8).","ph":"5 · Marathon-spezifisch","z":"Lang+MRT","t":"Lang"},{"w":30,"d":"2027-06-29","u":"Fahrtspiel 10× 1 min","km":10,"det":"2 km einlaufen, 10× 1 min zügig mit 1 min locker, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"10K","t":"Qualität"},{"w":30,"d":"2027-06-30","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":30,"d":"2027-07-01","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":30,"d":"2027-07-03","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":30,"d":"2027-07-04","u":"Langer Lauf 20 km","km":20,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":31,"d":"2027-07-06","u":"Schwelle 4× 2,5 km","km":15,"det":"2 km einlaufen + 4 Steigerungen, 4× 2,5 km Schwelle mit 2 min Trabpause, 2 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Schwelle","t":"Qualität"},{"w":31,"d":"2027-07-07","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":31,"d":"2027-07-08","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":31,"d":"2027-07-10","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":31,"d":"2027-07-11","u":"Langer Lauf 28 km","km":28,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":32,"d":"2027-07-13","u":"Intervalle 6× 1000 m","km":12,"det":"2 km einlaufen + 4 Steigerungen, 6× 1000 m im Intervalltempo mit 2 min Trabpause, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Intervall","t":"Qualität"},{"w":32,"d":"2027-07-14","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":32,"d":"2027-07-15","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":32,"d":"2027-07-17","u":"Locker 7 km","km":7,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":32,"d":"2027-07-18","u":"Langer Lauf 29 km","km":29,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Darin 2× 8 km im MRT mit 2 km locker dazwischen (ab ca. km 6).","ph":"5 · Marathon-spezifisch","z":"Lang+MRT","t":"Lang"},{"w":33,"d":"2027-07-20","u":"MRT 12 km am Stück","km":16,"det":"2 km einlaufen, 12 km am Stück im Marathonrenntempo, 2 km auslaufen. Ein Gel bei km 6 testen.","ph":"5 · Marathon-spezifisch","z":"MRT","t":"Qualität"},{"w":33,"d":"2027-07-21","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":33,"d":"2027-07-22","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":33,"d":"2027-07-24","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":33,"d":"2027-07-25","u":"Langer Lauf 30 km","km":30,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":34,"d":"2027-07-27","u":"Fahrtspiel 10× 1 min","km":10,"det":"2 km einlaufen, 10× 1 min zügig mit 1 min locker, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"10K","t":"Qualität"},{"w":34,"d":"2027-07-28","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":34,"d":"2027-07-29","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":34,"d":"2027-07-31","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":34,"d":"2027-08-01","u":"Langer Lauf 20 km","km":20,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":35,"d":"2027-08-03","u":"Schwelle 2× 20 min","km":13,"det":"2 km einlaufen + 4 Steigerungen, 2× 20 min Schwelle mit 3 min Trabpause, 2 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Schwelle","t":"Qualität"},{"w":35,"d":"2027-08-04","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":35,"d":"2027-08-05","u":"Locker 13 km","km":13,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":35,"d":"2027-08-07","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":35,"d":"2027-08-08","u":"Langer Lauf 32 km","km":32,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Die letzten 4 km im MRT.","ph":"5 · Marathon-spezifisch","z":"Lang+MRT","t":"Lang"},{"w":36,"d":"2027-08-10","u":"Tempodauerlauf 25 min","km":11,"det":"2 km einlaufen + 4 Steigerungen, 25 min am Stück im Schwellentempo, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Schwelle","t":"Qualität"},{"w":36,"d":"2027-08-11","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":36,"d":"2027-08-12","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":36,"d":"2027-08-14","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":36,"d":"2027-08-15","u":"Generalprobe 28 km mit 18 km MRT","km":28,"det":"5 km locker, 18 km im MRT, 5 km locker. Wie am Renntag: Start ca. 9 Uhr, Frühstück 3 h vorher, Wettkampfschuhe, Gel alle 30 min. Fühlt sich 4:59 /km dabei kontrolliert an (Herzfrequenz unter ca. 166), ist 3:30 realistisch.","ph":"5 · Marathon-spezifisch","z":"Lang+MRT","t":"Test"},{"w":37,"d":"2027-08-17","u":"Intervalle 5× 1200 m","km":12,"det":"2 km einlaufen + 4 Steigerungen, 5× 1200 m im Intervalltempo mit 2:30 min Trabpause, 3 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Intervall","t":"Qualität"},{"w":37,"d":"2027-08-18","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":37,"d":"2027-08-19","u":"Locker 13 km","km":13,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":37,"d":"2027-08-21","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":37,"d":"2027-08-22","u":"Langer Lauf 30 km","km":30,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":38,"d":"2027-08-24","u":"MRT 10 km am Stück","km":14,"det":"2 km einlaufen, 10 km im Marathonrenntempo, 2 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"MRT","t":"Qualität"},{"w":38,"d":"2027-08-25","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken).","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":38,"d":"2027-08-26","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":38,"d":"2027-08-28","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":38,"d":"2027-08-29","u":"Langer Lauf 20 km","km":20,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde.","ph":"5 · Marathon-spezifisch","z":"Lang","t":"Lang"},{"w":39,"d":"2027-08-31","u":"Schwelle 3× 3 km","km":13,"det":"2 km einlaufen + 4 Steigerungen, 3× 3 km Schwelle mit 2 min Trabpause, 2 km auslaufen.","ph":"5 · Marathon-spezifisch","z":"Schwelle","t":"Qualität"},{"w":39,"d":"2027-09-01","u":"Kraft & Stabi (30 min)","km":null,"det":"Erhalt: Kniebeuge/Kreuzheben, Split Squat, einbeiniges Wadenheben je 2×6–8 schwer + 10 min Rumpf. Nicht bis zur Erschöpfung, kein Muskelkater vor dem langen Lauf. Danach Sauna möglich (2–3 Gänge, gut trinken). Letzte schwere Krafteinheit.","ph":"5 · Marathon-spezifisch","z":"Kraft","t":"Kraft"},{"w":39,"d":"2027-09-02","u":"Locker 12 km","km":12,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":39,"d":"2027-09-04","u":"Locker 6 km","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"5 · Marathon-spezifisch","z":"Locker","t":"Locker"},{"w":39,"d":"2027-09-05","u":"Langer Lauf 33 km","km":33,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Die letzten 5 km im MRT.","ph":"5 · Marathon-spezifisch","z":"Lang+MRT","t":"Lang"},{"w":40,"d":"2027-09-07","u":"Schwelle 3× 2 km","km":11,"det":"2 km einlaufen + 4 Steigerungen, 3× 2 km Schwelle mit 2 min Trabpause, 3 km auslaufen.","ph":"6 · Tapering","z":"Schwelle","t":"Qualität"},{"w":40,"d":"2027-09-08","u":"Stabi & Mobilität (20 min)","km":null,"det":"Nur leicht: Rumpf, Mobilität, Wadenheben mit Körpergewicht (20 min), kein schweres Beintraining.","ph":"6 · Tapering","z":"Kraft","t":"Kraft"},{"w":40,"d":"2027-09-09","u":"Locker 10 km","km":10,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"6 · Tapering","z":"Locker","t":"Locker"},{"w":40,"d":"2027-09-11","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"6 · Tapering","z":"Locker","t":"Locker"},{"w":40,"d":"2027-09-12","u":"Langer Lauf 24 km","km":24,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Verpflegung wie im Rennen üben: 60–90 g Kohlenhydrate pro Stunde. Darin 10 km im MRT (km 10–20).","ph":"6 · Tapering","z":"Lang+MRT","t":"Lang"},{"w":41,"d":"2027-09-14","u":"MRT 8 km am Stück","km":12,"det":"2 km einlaufen, 8 km im Marathonrenntempo, 2 km auslaufen.","ph":"6 · Tapering","z":"MRT","t":"Qualität"},{"w":41,"d":"2027-09-15","u":"Stabi & Mobilität (20 min)","km":null,"det":"Nur leicht: Rumpf, Mobilität, Wadenheben mit Körpergewicht (20 min), kein schweres Beintraining.","ph":"6 · Tapering","z":"Kraft","t":"Kraft"},{"w":41,"d":"2027-09-16","u":"Locker 8 km + 4 Steigerungen","km":8,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 4× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben.","ph":"6 · Tapering","z":"Locker+Stg","t":"Locker"},{"w":41,"d":"2027-09-18","u":"Locker 5 km","km":5,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150.","ph":"6 · Tapering","z":"Locker","t":"Locker"},{"w":41,"d":"2027-09-19","u":"Langer Lauf 16 km","km":16,"det":"Gleichmäßig locker, Herzfrequenz unter ca. 150. Darin 5 km im MRT. Letzter längerer Lauf.","ph":"6 · Tapering","z":"Lang+MRT","t":"Lang"},{"w":42,"d":"2027-09-21","u":"Locker 9 km mit 4 km MRT","km":9,"det":"Locker einlaufen, 4 km im MRT, locker auslaufen. Letzte Tempoeinheit.","ph":"6 · Tapering","z":"Locker+MRT","t":"Qualität"},{"w":42,"d":"2027-09-23","u":"Locker 6 km + 4 Steigerungen","km":6,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 4× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben. Ab heute Carbo-Loading (siehe Leitfaden).","ph":"6 · Tapering","z":"Locker+Stg","t":"Locker"},{"w":42,"d":"2027-09-25","u":"Locker 3 km + 3 Steigerungen","km":3,"det":"Lockerer Dauerlauf, Herzfrequenz unter ca. 150. Am Ende 3× 20 s locker auf ca. 90 % beschleunigen, dazwischen 40 s gehen/traben. 15–20 min Aktivierung, danach Beine hoch. Startunterlagen schon vorher abholen.","ph":"6 · Tapering","z":"Locker+Stg","t":"Locker"},{"w":42,"d":"2027-09-26","u":"MARATHON BERLIN 42,2 km","km":42.2,"det":"Ziel 3:30 h. Erste 5 km bewusst ruhiger (5:03–5:05), dann 4:57–4:59 (Uhr misst in Berlin oft etwas mehr – nach den Kilometerschildern richten). Gel alle 30 min ab km 8, an jeder Station trinken. Ab km 32 laufen lassen.","ph":"6 · Tapering","z":"Rennen","t":"Rennen"}];
+window.WEEKS=[{"w":0,"mo":"2026-11-30","ph":"1 · Wiedereinstieg","key":"–","hint":"Start! Zwei kurze Läufe zum Reinkommen.","long":5},{"w":1,"mo":"2026-12-07","ph":"1 · Wiedereinstieg","key":"Regelmäßigkeit","hint":"Uni Di bis 15:15, Do 12–16:30 → Di abends, Do vormittags laufen.","long":7},{"w":2,"mo":"2026-12-14","ph":"1 · Wiedereinstieg","key":"Steigerungen","hint":"Uni-frei bis 3.1. – Uhrzeiten frei wählbar.","long":9},{"w":3,"mo":"2026-12-21","ph":"1 · Wiedereinstieg","key":"Langer Lauf 11 km","hint":"Weihnachten: Do 24.12. vormittags laufen. So 27.12. ab 15 Uhr Verabredung → langer Lauf vormittags.","long":11},{"w":4,"mo":"2026-12-28","ph":"1 · Wiedereinstieg","key":"Entlastung","hint":"Entlastungswoche. Silvester (Do) vormittags laufen.","long":10},{"w":5,"mo":"2027-01-04","ph":"2 · Grundlage","key":"Langer Lauf 13 km","hint":"Uni startet wieder, Di frei. Ab jetzt etwas strukturierter.","long":13},{"w":6,"mo":"2027-01-11","ph":"2 · Grundlage","key":"5-km-Test","hint":"Di frei → 5-km-Test. Mi Uni bis 19:45 → Kraft am Do.","long":14},{"w":7,"mo":"2027-01-18","ph":"2 · Grundlage","key":"Fahrtspiel","hint":"Mi Uni bis 18 Uhr → Kraft am Do (frei). Ab jetzt 4 Läufe pro Woche.","long":14},{"w":8,"mo":"2027-01-25","ph":"2 · Grundlage","key":"Entlastung","hint":"Entlastungswoche. Laut Kalender letzte Vorlesungswoche.","long":13},{"w":9,"mo":"2027-02-01","ph":"2 · Grundlage","key":"Bergläufe","hint":"Stundenplan ab Februar noch nicht im Kalender – Tage bei Bedarf tauschen.","long":15},{"w":10,"mo":"2027-02-08","ph":"2 · Grundlage","key":"Schwelle 3× 10 min","hint":null,"long":16},{"w":11,"mo":"2027-02-15","ph":"2 · Grundlage","key":"Intervalle 5× 1000 m","hint":null,"long":18},{"w":12,"mo":"2027-02-22","ph":"2 · Grundlage","key":"Entlastung","hint":"Entlastungswoche.","long":16},{"w":13,"mo":"2027-03-01","ph":"3 · Halbmarathon-Block","key":"Schwelle 2× 15 min","hint":"Startplatz für den Halbmarathon am 4.4. klären.","long":18},{"w":14,"mo":"2027-03-08","ph":"3 · Halbmarathon-Block","key":"3× 3 km HM-Tempo","hint":null,"long":20},{"w":15,"mo":"2027-03-15","ph":"3 · Halbmarathon-Block","key":"Langer Lauf 22 km","hint":"Umfangsspitze vor dem Halbmarathon.","long":22},{"w":16,"mo":"2027-03-22","ph":"3 · Halbmarathon-Block","key":"Entlastung","hint":"Ostern (Karfreitag 26.3. bis Ostermontag 29.3.). Entlastungswoche.","long":18},{"w":17,"mo":"2027-03-29","ph":"3 · Halbmarathon-Block","key":"Halbmarathon","hint":"So 4.4.: Berliner Halbmarathon (falls Startplatz) – sonst HM-Test alleine. Checkpunkt für 3:30.","long":23},{"w":18,"mo":"2027-04-05","ph":"4 · Aufbau","key":"Erholung","hint":"Erholung nach dem Halbmarathon.","long":14},{"w":19,"mo":"2027-04-12","ph":"4 · Aufbau","key":"Intervalle 6× 1000 m","hint":null,"long":17},{"w":20,"mo":"2027-04-19","ph":"4 · Aufbau","key":"Schwelle 4× 2 km","hint":null,"long":19},{"w":21,"mo":"2027-04-26","ph":"4 · Aufbau","key":"Langer Lauf mit 5 km MRT","hint":"Sa 1.5. Feiertag.","long":23},{"w":22,"mo":"2027-05-03","ph":"4 · Aufbau","key":"Entlastung","hint":"Entlastungswoche. Do 6.5. Christi Himmelfahrt.","long":16},{"w":23,"mo":"2027-05-10","ph":"4 · Aufbau","key":"Schwelle 2× 5 km","hint":"Pfingsten (So 16.5./Mo 17.5.).","long":22},{"w":24,"mo":"2027-05-17","ph":"4 · Aufbau","key":"Langer Lauf mit 2× 5 km MRT","hint":null,"long":26},{"w":25,"mo":"2027-05-24","ph":"4 · Aufbau","key":"Tempodauerlauf 30 min","hint":null,"long":25},{"w":26,"mo":"2027-05-31","ph":"4 · Aufbau","key":"10-km-Test","hint":"Entlastung + 10-km-Test am Sa 5.6. Checkpunkt für 3:30.","long":14},{"w":27,"mo":"2027-06-07","ph":"5 · Marathon-spezifisch","key":"Schwelle 3× 12 min","hint":"Start des Marathonblocks: 16 Wochen bis Berlin.","long":24},{"w":28,"mo":"2027-06-14","ph":"5 · Marathon-spezifisch","key":"MRT 2× 5 km","hint":null,"long":26},{"w":29,"mo":"2027-06-21","ph":"5 · Marathon-spezifisch","key":"Langer Lauf mit 3× 5 km MRT","hint":"Bei Hitze früh morgens laufen.","long":28},{"w":30,"mo":"2027-06-28","ph":"5 · Marathon-spezifisch","key":"Entlastung","hint":"Entlastungswoche.","long":20},{"w":31,"mo":"2027-07-05","ph":"5 · Marathon-spezifisch","key":"Schwelle 4× 2,5 km","hint":null,"long":28},{"w":32,"mo":"2027-07-12","ph":"5 · Marathon-spezifisch","key":"Langer Lauf mit 2× 8 km MRT","hint":null,"long":29},{"w":33,"mo":"2027-07-19","ph":"5 · Marathon-spezifisch","key":"MRT 12 km am Stück","hint":"Umfangsspitze.","long":30},{"w":34,"mo":"2027-07-26","ph":"5 · Marathon-spezifisch","key":"Entlastung","hint":"Entlastungswoche.","long":20},{"w":35,"mo":"2027-08-02","ph":"5 · Marathon-spezifisch","key":"Langer Lauf 32 km","hint":null,"long":32},{"w":36,"mo":"2027-08-09","ph":"5 · Marathon-spezifisch","key":"Generalprobe 18 km MRT","hint":"So 15.8.: Generalprobe – Schuhe, Frühstück und Gels wie am Renntag.","long":28},{"w":37,"mo":"2027-08-16","ph":"5 · Marathon-spezifisch","key":"Intervalle 5× 1200 m","hint":null,"long":30},{"w":38,"mo":"2027-08-23","ph":"5 · Marathon-spezifisch","key":"Entlastung","hint":"Entlastungswoche vor dem längsten Lauf.","long":20},{"w":39,"mo":"2027-08-30","ph":"5 · Marathon-spezifisch","key":"Langer Lauf 33 km","hint":"So 5.9.: längster Lauf (33 km), 3 Wochen vor Berlin.","long":33},{"w":40,"mo":"2027-09-06","ph":"6 · Tapering","key":"Langer Lauf mit 10 km MRT","hint":"Tapering: Umfang runter, Tempo bleibt.","long":24},{"w":41,"mo":"2027-09-13","ph":"6 · Tapering","key":"MRT 8 km","hint":"Tapering. Schlaf und Essen priorisieren.","long":16},{"w":42,"mo":"2027-09-20","ph":"6 · Tapering","key":"Marathon","hint":"Rennwoche. Ab Do Carbo-Loading. So 26.9.: GENERALI BERLIN-MARATHON.","long":42.2}];
+</script>
+<script>/* Rechenkern: Daniels/VDOT wie im Excel-Tab "Tempo", Bewertung, XP, Level, Erfolge, Ziel-Check */
+const CORE = (() => {
+  const RACE = '2027-09-26', GOAL0 = 12600, LTHR0 = 175, GP = '2027-08-15';
+  const T0 = { d: '2026-12-03', km: 5, sec: 1470, label: 'Startwert aus der Excel (Garmin-Prognose 23:52 minus 6 Wochen Pause)' };
+  const CHECKS = [['2027-01-12', '5-km-Test'], ['2027-02-23', 'Zwischen-Check'], ['2027-04-04', 'Halbmarathon'], ['2027-05-08', 'Zwischen-Check'], ['2027-06-05', '10-km-Test'], ['2027-07-10', 'Zwischen-Check'], ['2027-08-15', 'Generalprobe']];
+  const dn = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const ds = n => { const t = new Date(n * 864e5); return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0'); };
+  const todayS = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+
+  /* Daniels-Formeln (identisch zur Hilfsrechnung im Excel) */
+  const fr = t => 0.8 + 0.1894393 * Math.exp(-0.012778 * t) + 0.2989558 * Math.exp(-0.1932605 * t);
+  const vel = (f, V) => (-0.182258 + Math.sqrt(0.182258 ** 2 + 0.000416 * (4.6 + f * V))) / 0.000208;
+  const vdot = (km, sec) => { const t = sec / 60, v = km * 1000 / t; return (-4.6 + 0.182258 * v + 0.000104 * v * v) / fr(t); };
+  const predict = (V, km) => { let t = 42195 / vel(fr(240), V) * km / 42.195; for (let i = 0; i < 4; i++) t = km * 1000 / vel(fr(t), V); return t * 60; };
+  const vdotForMarathon = sec => { let lo = 20, hi = 85; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (predict(m, 42.195) > sec) lo = m; else hi = m; } return (lo + hi) / 2; };
+
+  const PLAN = (typeof window !== 'undefined' ? window.PLAN : global.PLAN).map((r, i, a) => {
+    let n = 0; for (let j = i - 1; j >= 0 && a[j].d === r.d; j--) n++;
+    return Object.assign({}, r, { key: r.d + '#' + n, dn: dn(r.d) });
+  });
+  const BYKEY = Object.fromEntries(PLAN.map(r => [r.key, r]));
+  const testKmOf = r => r && r.t === 'Test' ? (/^5-km/.test(r.u) ? 5 : /^10-km/.test(r.u) ? 10 : /Halbmarathon/.test(r.u) ? 21.0975 : null) : null;
+  const isRun = r => r && r.t !== 'Kraft';
+  const groupOf = r => {
+    if (!r) return 'easy';
+    if (r.t === 'Rennen') return 'race';
+    if (r.t === 'Test') return testKmOf(r) ? 'test' : 'mixed';
+    if (['Lang+MRT', 'Locker+HM', 'Locker+MRT'].includes(r.z)) return 'mixed';
+    if (r.t === 'Qualität') return 'quality';
+    return 'easy';
+  };
+  const multOf = r => {
+    const g = groupOf(r);
+    if (!r) return 1;
+    if (g === 'race') return 3; if (g === 'test') return 2; if (r.t === 'Test') return 2;
+    if (g === 'quality') return 1.5; if (g === 'mixed') return 1.35;
+    return { REKOM: 0.9, 'Locker+Stg': 1.05, Lang: 1.2 }[r.z] || 1;
+  };
+
+  /* Wochen: Montag je Planwoche */
+  const DAYW = n => new Date(n * 864e5).getUTCDay();
+  const monOf = n => n - ((DAYW(n) + 6) % 7);
+  const WK = {};
+  for (const r of PLAN) (WK[r.w] = WK[r.w] || { units: [] }).units.push(r);
+  const WIDX = Object.keys(WK).map(Number).sort((a, b) => a - b);
+  for (const w of WIDX) { WK[w].mon = monOf(Math.min(...WK[w].units.map(r => r.dn))); WK[w].km = WK[w].units.reduce((a, r) => a + (r.km || 0), 0); }
+  const weekOfDn = n => { for (const w of WIDX) if (n >= WK[w].mon && n <= WK[w].mon + 6) return w; return n < WK[WIDX[0]].mon ? WIDX[0] : WIDX[WIDX.length - 1]; };
+  const PROGMON = dn('2027-01-04');   // Woche 5: ab hier rechnet der Plan jede Woche mit Verbesserung
+  const HRSLOPE = 2.5;                 // Schätzung: 1 Schlag Puls ≈ 2,5 s/km im lockeren Bereich
+  const isDeload = w => w > 0 && WK[w - 1] && WK[w].km < WK[w - 1].km - 0.5;
+  const median = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  const vgc = {}; const vgoal = g => vgc[g] || (vgc[g] = vdotForMarathon(g));
+  const latestTest = (tests, date) => { let t = T0; for (const x of tests) if (x.d <= date) t = x; return t; };
+  const kmOf = (r, st) => r ? (st && st.adj && st.adj[r.key] != null ? st.adj[r.key] : r.km) : null;
+
+  /* Eine Planwoche aufbauen: Plan-VDOT (Test + wöchentliche Steigerung + Form-Anpassung), Puls-Kalibrierung, Bonus-km */
+  function buildWeek(w, st) {
+    const mon = WK[w].mon, md = ds(mon), L = st.cfg.lthr || LTHR0, lim = Math.round(L * .857);
+    const anchor = latestTest(st.tests, md), goal = goalAt(md, st);
+    const Va = vdot(anchor.km, anchor.sec), Vg = vgoal(goal);
+    const start = Math.max(PROGMON, monOf(dn(anchor.d)) + 7);
+    const gpMon = WK[weekOfDn(dn(GP))].mon;
+    const stepsTotal = Math.max(1, Math.floor((gpMon - start) / 7) + 1);
+    const steps = mon >= start ? Math.min(stepsTotal, Math.floor((mon - start) / 7) + 1) : 0;
+    const rate = Vg > Va ? clamp((Vg - Va) / stepsTotal, 0.06, 0.25) : 0.06;
+    const Vproj = Va + rate * steps;
+    const aW = weekOfDn(dn(anchor.d));
+    let delta = 0; const from = [];
+    for (const k of WIDX) { if (k > w - 2) break; const rv = st.weeks[k] && st.weeks[k].review; if (rv && rv.delta && (anchor === T0 || k > aW)) { delta += rv.delta; from.push(k); } }
+    delta = clamp(delta, -1.5, 2);
+    const V = Math.max(Va - 1, Vproj + delta);
+    let calib = null;
+    if (w >= 2) {
+      const a = WK[Math.max(WIDX[0], w - 4)].mon, b = WK[w - 2].mon + 6;
+      const ps = st.easyRuns.filter(x => x.dn >= a && x.dn <= b && x.dn >= dn(anchor.d) - 28).map(x => x.pace + (x.hr - (lim - 3)) * HRSLOPE);
+      if (ps.length) {
+        const dan = 60000 / vel(.7, V);
+        let f = ps.length >= 2 ? median(ps) : (median(ps) + dan) / 2;
+        f = clamp(f, dan - 60, dan + 60);
+        calib = { f, s: f + 38, n: ps.length, dan };
+      } else if (st.weeks[w - 1] && st.weeks[w - 1].calib) {
+        const p = st.weeks[w - 1].calib, dan = 60000 / vel(.7, V), f = p.f + (dan - p.dan);
+        calib = { f, s: f + 38, n: p.n, dan, carried: true };
+      }
+    }
+    const adj = {}, prev = st.weeks[w - 2] && st.weeks[w - 2].review;
+    let bonus = null;
+    if (w >= 5 && w < 40 && prev && prev.delta >= 0.3 && prev.completion >= 1 && !isDeload(w)) {
+      const u = WK[w].units.filter(r => r.t === 'Locker' && r.z === 'Locker').sort((x, y) => y.km - x.km)[0];
+      if (u) { adj[u.key] = u.km + 1; bonus = u.key; }
+    }
+    return { w, mon, V, Va, Vproj, Vg, rate, steps, delta, deltaFrom: from, goal, anchor, calib, adj, bonus, review: null };
+  }
+
+  /* Wochen-Auswertung: war die Woche zu locker, passend oder zu hart? */
+  function reviewWeek(w, rowsW, done) {
+    const units = WK[w].units.filter(isRun);
+    const runsDone = units.filter(r => done.has(r.key)).length, completion = units.length ? runsDone / units.length : 0;
+    const sig = [];
+    for (const x of rowsW) {
+      if (x.e.kind !== 'run' || !x.ev.ctx) continue;
+      const g = groupOf(x.r), c = x.ev.ctx;
+      if (g === 'easy' && x.e.hr && x.e.km > 0 && x.e.sec > 0) {
+        const z = x.r && x.r.z === 'REKOM' ? c.Z.REKOM : c.Z.Locker, lim = z.hr[1], p = x.e.sec / x.e.km;
+        if (x.e.hr <= lim - 4 && p <= z.s) sig.push(1);
+        else if (x.e.hr <= lim && p < z.f - 8) sig.push(1);
+        else if (x.e.hr > lim + 3 && p >= z.f) sig.push(-1);
+        else sig.push(0);
+      } else if ((g === 'quality' || g === 'mixed') && x.e.core) {
+        if (x.e.core === 'ja' && (!x.e.rpe || x.e.rpe <= 7)) sig.push(1);
+        else if (x.e.core === 'nein' || (x.e.rpe && x.e.rpe >= 9)) sig.push(-1);
+        else sig.push(0);
+      }
+    }
+    const s = sig.length ? sig.reduce((a, b) => a + b, 0) / sig.length : 0;
+    let delta = 0, label = sig.length ? 'passend' : 'zu wenig Daten';
+    if (sig.length) {
+      if (s >= .6 && completion >= .75) { delta = .3; label = 'stark'; }
+      else if (s >= .3 && completion >= .75) { delta = .15; label = 'gut'; }
+      else if (s <= -.5) { delta = -.3; label = 'zu hart'; }
+      else if (s <= -.25) { delta = -.15; label = 'etwas zu hart'; }
+      else if (s >= .3) label = 'gut, aber Einheiten fehlen';
+    }
+    return { w, completion, runsDone, runs: units.length, n: sig.length, s, delta, label };
+  }
+
+  /* Kontext zu einem Datum: gültiger Test, Zielzeit, Zonen */
+  function ctxAt(date, st) {
+    const n = dn(date), W = st.weeks ? st.weeks[weekOfDn(n)] : null;
+    const t = latestTest(st.tests, date);
+    const Vt = vdot(t.km, t.sec);
+    const live = W && W.anchor === t;
+    const V = live ? W.V : Vt;
+    const g = goalAt(date, st);
+    const L = st.cfg.lthr || LTHR0;
+    const pz = f => 60000 / vel(f, V);
+    const mrt = Math.max(g, predict(V, 42.195)) / 42.195;
+    const Z = {
+      REKOM: { f: pz(.62), s: pz(.57), hr: [null, Math.round(L * .8)] },
+      Locker: { f: pz(.7), s: pz(.62), hr: [null, Math.round(L * .857)] },
+      MRT: { f: mrt - 3, s: mrt + 3, hr: [Math.round(L * .89), Math.round(L * .95)] },
+      HM: { f: pz(.85) - 3, s: pz(.85) + 3, hr: [Math.round(L * .94), Math.round(L * .98)] },
+      Schwelle: { f: pz(.88) - 3, s: pz(.88) + 4, hr: [Math.round(L * .96), L] },
+      '10K': { f: pz(.9) - 3, s: pz(.9) + 3, hr: [Math.round(L * .98), Math.round(L * 1.02)] },
+      Intervall: { f: pz(.975) - 3, s: pz(.975) + 3, hr: [L, null] },
+      Rennen: { f: g / 42.195 - 2, s: g / 42.195 + 2, hr: [Math.round(L * .89), Math.round(L * .95)] }
+    };
+    const base = { f: 60000 / vel(.7, Vt), s: 60000 / vel(.62, Vt) };
+    if (W && W.calib) { Z.Locker = { f: W.calib.f, s: W.calib.s, hr: Z.Locker.hr }; Z.REKOM = { f: W.calib.f + 30, s: W.calib.f + 75, hr: Z.REKOM.hr }; }
+    Z.Lang = Z.Locker;
+    const adjusted = Math.abs(Z.Locker.f - base.f) > 3 || Math.abs(V - Vt) > 0.05;
+    return { V, Vt, test: t, goal: g, L, Z, pred: predict(Vt, 42.195), week: live ? W : null, base, adjusted };
+  }
+  function goalAt(date, st) { let g = GOAL0; for (const x of st.cfg.goalLog || []) if (x.d <= date) g = x.to; return g; }
+
+  const fmt = s => { if (s == null || !isFinite(s)) return '–'; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  const fp = s => fmt(s);
+  /* Zielvorgabe einer Einheit, wie Spalte E im Excel */
+  function target(r, c) {
+    if (!r || r.t === 'Kraft') return null;
+    const Z = c.Z, seg = { 'Locker+Stg': 'Stg', 'Locker+HM': 'HM', 'Locker+MRT': 'MRT', 'Lang+MRT': 'MRT' }[r.z];
+    const base = { 'Locker+Stg': 'Locker', 'Locker+HM': 'Locker', 'Locker+MRT': 'Locker', 'Lang+MRT': 'Lang' }[r.z] || r.z;
+    const zb = Z[base];
+    const hrTxt = z => z.hr[0] == null ? 'unter ' + z.hr[1] : z.hr[1] == null ? 'über ' + z.hr[0] : z.hr[0] + '–' + z.hr[1];
+    if (base === 'Test') return { pace: 'so schnell wie gleichmäßig möglich', hr: '–' };
+    if (base === 'Stg') return { pace: 'schneller als 5-km-Tempo, ca. 90 %', hr: '–' };
+    const o = { pace: fp(zb.f) + '–' + fp(zb.s) + ' /km', hr: hrTxt(zb) };
+    if (seg === 'Stg') o.seg = 'Steigerungen zügig, ca. 90 %';
+    else if (seg) o.seg = seg + ' ' + fp(Z[seg].f) + '–' + fp(Z[seg].s) + ' /km · HF ' + hrTxt(Z[seg]);
+    if (r.z === 'Intervall') o.note = 'nach Tempo laufen, die HF hinkt hinterher';
+    if (c.adjusted && ['Locker', 'Lang', 'REKOM'].includes(base)) o.orig = 'Excel: ' + fp(c.base.f) + '–' + fp(c.base.s) + ' /km';
+    return o;
+  }
+
+  /* Bewertungskriterien je Einheiten-Gruppe */
+  const RPE = {
+    easy: [0, 85, 100, 100, 100, 75, 45, 20, 10, 5, 0],
+    mixed: [0, 60, 80, 95, 100, 100, 90, 60, 35, 15, 5],
+    quality: [0, 40, 50, 60, 70, 85, 100, 100, 100, 70, 40],
+    test: [0, 30, 30, 40, 40, 50, 50, 70, 100, 100, 100],
+    race: [0, 50, 50, 60, 60, 70, 80, 90, 100, 100, 100]
+  };
+  const RPEIDEAL = { easy: '2–4', mixed: '4–5', quality: '6–8', test: '8–10', race: '8–10' };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function umfangScore(ist, plan) {
+    const r = ist / plan;
+    if (r >= 0.95 && r <= 1.1) return 100;
+    if (r < 0.95) return clamp(100 - (0.95 - r) * 200, 0, 100);
+    return clamp(100 - (r - 1.1) * 150, 50, 100);
+  }
+  function score(e, r, c, cBefore, pkm) {
+    const g = groupOf(r), P = [];
+    const add = (k, label, w, s, info) => P.push({ k, label, w, s: s == null ? null : Math.round(clamp(s, 0, 100)), info });
+    const pace = e.km > 0 && e.sec > 0 ? e.sec / e.km : null;
+    if (r && pkm && g !== 'race') add('umfang', 'Umfang', g === 'easy' ? 35 : g === 'mixed' ? 30 : g === 'quality' ? 25 : 15, e.km ? umfangScore(e.km, pkm) : null, (e.km ? e.km.toFixed(1).replace('.', ',') : '–') + ' von ' + String(pkm).replace('.', ',') + ' km');
+    if (g === 'easy') {
+      const z = (r && r.z === 'REKOM') ? c.Z.REKOM : c.Z.Locker, lim = z.hr[1];
+      add('hf', 'Herzfrequenz', 35, e.hr ? (e.hr <= lim ? 100 : 100 - (e.hr - lim) * 8) : null, e.hr ? 'Ø ' + e.hr + ' bpm · Grenze ' + lim : 'keine HF-Daten');
+      const hrOk = e.hr && e.hr <= lim;
+      add('tempo', 'Tempo', 15, pace ? (hrOk || pace >= z.f - 5 ? 100 : 100 - (z.f - 5 - pace) * 4) : null, pace ? fp(pace) + ' /km · ' + (hrOk ? 'Puls im Bereich, Tempo frei' : 'Bereich ' + fp(z.f) + '–' + fp(z.s) + (e.hr ? ' (Puls zu hoch, schneller kostet Punkte)' : ' (ohne Puls zählt das Tempo)')) : '–');
+    }
+    if (g === 'mixed') {
+      const lim = c.Z.Locker.hr[1] + 8;
+      add('kern', 'Tempoabschnitte', 30, e.core ? { ja: 100, teils: 60, nein: 20 }[e.core] : null, e.core ? { ja: 'alle im Zielbereich', teils: 'teilweise getroffen', nein: 'nicht getroffen' }[e.core] : 'noch nicht bewertet');
+      add('hf', 'Herzfrequenz', 20, e.hr ? (e.hr <= lim ? 100 : 100 - (e.hr - lim) * 8) : null, e.hr ? 'Ø ' + e.hr + ' bpm · Grenze ' + lim + ' (mit Tempoanteil)' : 'keine HF-Daten');
+    }
+    if (g === 'quality') {
+      add('kern', 'Kernabschnitte', 45, e.core ? { ja: 100, teils: 60, nein: 20 }[e.core] : null, e.core ? { ja: 'alle Wiederholungen im Zielbereich', teils: 'teilweise getroffen', nein: 'nicht getroffen' }[e.core] : 'noch nicht bewertet');
+      add('even', 'Gleichmäßigkeit', 15, e.even == null ? null : e.even ? 100 : 40, e.even == null ? 'noch nicht bewertet' : e.even ? 'letzte Wdh. so schnell wie die erste' : 'nach hinten eingebrochen');
+    }
+    if (g === 'test') {
+      const tk = testKmOf(r), pred = predict(cBefore.Vt, tk);
+      const ts = e.testSec || null;
+      add('ergebnis', 'Ergebnis', 55, ts ? (ts <= pred ? 100 : 100 - (ts / pred - 1) * 1000) : null, ts ? fmt(ts) + ' · Prognose vorher ' + fmt(pred) : 'Testzeit fehlt');
+      add('even', 'Pacing', 15, e.even == null ? null : e.even ? 100 : 40, e.even == null ? 'noch nicht bewertet' : e.even ? 'gleichmäßig eingeteilt' : 'zu schnell angegangen');
+    }
+    if (g === 'race') {
+      add('umfang', 'Finish', 20, e.km >= 42 ? 100 : umfangScore(e.km, 42.195), e.km ? e.km.toFixed(1).replace('.', ',') + ' km' : '–');
+      add('ergebnis', 'Ergebnis', 60, e.sec ? (e.sec <= c.goal ? 100 : 100 - (e.sec / c.goal - 1) * 800) : null, e.sec ? fmt(e.sec) + ' · Ziel ' + fmt(c.goal) : '–');
+      add('even', 'Pacing', 10, e.even == null ? null : e.even ? 100 : 40, e.even == null ? 'noch nicht bewertet' : e.even ? 'gleichmäßig' : 'eingebrochen');
+    }
+    add('rpe', 'Gefühl', g === 'race' ? 10 : g === 'easy' ? 15 : g === 'mixed' ? 20 : 15, e.rpe ? RPE[g][e.rpe] : null, e.rpe ? e.rpe + '/10 · ideal ' + RPEIDEAL[g] : 'nicht angegeben');
+    const used = P.filter(p => p.s != null), W = used.reduce((a, p) => a + p.w, 0);
+    const q = W ? used.reduce((a, p) => a + p.w * p.s, 0) / W : 70;
+    const provisional = P.some(p => p.s == null && ['kern', 'even', 'ergebnis', 'rpe'].includes(p.k));
+    return { q: Math.round(q), parts: P, provisional, group: g };
+  }
+  const rankOf = q => q >= 92 ? 'S' : q >= 80 ? 'A' : q >= 65 ? 'B' : q >= 50 ? 'C' : 'D';
+  const KRAFTXP = r => !r ? 30 : /40 min/.test(r.u) ? 60 : /\(30 min\)/.test(r.u) ? 45 : 30;
+
+  function evalEntry(e, r, treue, st) {
+    const c = ctxAt(e.d, st), cb = ctxAt(ds(dn(e.d) - 1), st);
+    const bonus = treue === 'exakt' ? (e.kind === 'kraft' ? 10 : 15) : treue === 'verschoben' ? (e.kind === 'kraft' ? 5 : 8) : 0;
+    if (e.kind === 'mobility') return { xp: 15, q: 100, rank: 'S', parts: [], base: 15, factor: 1, bonus: 0, group: 'mobility' };
+    if (e.kind === 'kraft') {
+      const b = KRAFTXP(r), f = e.full === true ? 1.2 : e.full === false ? 0.7 : 1;
+      const q = e.full === true ? 100 : e.full === false ? 55 : 85;
+      return { xp: Math.round(b * f) + bonus, q, rank: rankOf(q), parts: [], base: b, factor: f, bonus, group: 'kraft' };
+    }
+    const pkm = kmOf(r, st), sc = score(e, r, c, cb, pkm), m = multOf(r);
+    const kmEff = r && pkm ? Math.min(e.km || 0, pkm * 1.15) : Math.min(e.km || 0, 25);
+    const base = kmEff * 10 * m, factor = 0.3 + 0.9 * sc.q / 100;
+    return { xp: Math.round(base * factor) + bonus, q: sc.q, rank: rankOf(sc.q), parts: sc.parts, provisional: sc.provisional, base: Math.round(base), kmEff, mult: m, factor, bonus, group: sc.group, ctx: c };
+  }
+
+  /* Läufe den Plan-Einheiten zuordnen (deterministisch) */
+  function match(entries) {
+    const used = new Set(), out = new Map();
+    const es = [...entries].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || 0) - (b.t || 0));
+    const kindOk = (e, r) => e.kind === 'kraft' ? r.t === 'Kraft' : e.kind === 'run' ? isRun(r) : false;
+    for (const e of es) if (e.planKey && BYKEY[e.planKey] && !used.has(e.planKey) && kindOk(e, BYKEY[e.planKey])) { used.add(e.planKey); out.set(e.id, { key: e.planKey, treue: BYKEY[e.planKey].d === e.d ? 'exakt' : 'verschoben' }); }
+    for (const e of es) {
+      if (out.has(e.id) || e.planKey === 'none') continue;
+      const r = PLAN.find(r => r.d === e.d && !used.has(r.key) && kindOk(e, r));
+      if (r) { used.add(r.key); out.set(e.id, { key: r.key, treue: 'exakt' }); }
+    }
+    for (const e of es) {
+      if (out.has(e.id) || e.planKey === 'none' || e.kind === 'mobility') continue;
+      const n = dn(e.d);
+      const cands = PLAN.filter(r => !used.has(r.key) && kindOk(e, r) && Math.abs(r.dn - n) <= 2 && r.w === (PLAN.find(x => x.dn >= n) || {}).w);
+      cands.sort((a, b) => Math.abs(a.dn - n) - Math.abs(b.dn - n));
+      if (cands[0]) { used.add(cands[0].key); out.set(e.id, { key: cands[0].key, treue: 'verschoben' }); }
+    }
+    return out;
+  }
+
+  /* Alles zusammenrechnen */
+  function compute(entriesIn, cfg, today) {
+    today = today || todayS();
+    const entries = entriesIn.filter(e => e && e.d && e.kind);
+    // Tests: Startwert, manuelle Tests, getestete Plan-Einheiten
+    const m = match(entries);
+    const tests = [T0, ...(cfg.manualTests || [])];
+    for (const e of entries) {
+      const mm = m.get(e.id), r = mm && BYKEY[mm.key];
+      const tk = testKmOf(r);
+      if (tk && e.testSec) tests.push({ d: e.d, km: tk, sec: e.testSec, label: r.u });
+      if (r && r.t === 'Rennen' && e.sec) tests.push({ d: e.d, km: 42.195, sec: e.sec, label: 'Marathon' });
+    }
+    tests.sort((a, b) => a.d < b.d ? -1 : 1);
+    const st = { tests, cfg, weeks: {}, adj: {}, easyRuns: [] };
+    for (const e of entries) {
+      if (e.kind !== 'run' || !e.hr || !(e.km >= 3) || !e.sec) continue;
+      const mm = m.get(e.id), r = mm ? BYKEY[mm.key] : null;
+      if (groupOf(r) !== 'easy' || (r && r.z === 'REKOM')) continue;
+      st.easyRuns.push({ dn: dn(e.d), pace: e.sec / e.km, hr: e.hr });
+    }
+    const tn = dn(today);
+    const done = new Map(), mobDays = new Set(), rows = [], byW = {};
+    for (const e of [...entries].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || 0) - (b.t || 0))) { const w = weekOfDn(dn(e.d)); (byW[w] = byW[w] || []).push(e); }
+    for (const w of WIDX) {
+      const W = buildWeek(w, st); st.weeks[w] = W; Object.assign(st.adj, W.adj);
+      const rowsW = [];
+      for (const e of byW[w] || []) {
+        if (e.kind === 'mobility') { if (mobDays.has(e.d)) { rows.push({ e, ev: { xp: 0, q: 0, rank: '–', parts: [], dup: true } }); continue; } mobDays.add(e.d); }
+        const mm = m.get(e.id), r = mm ? BYKEY[mm.key] : null;
+        const ev = evalEntry(e, r, mm ? mm.treue : null, st);
+        const row = { e, r, mm, ev }; rows.push(row); rowsW.push(row);
+        if (r) done.set(r.key, { e, ev, treue: mm.treue });
+      }
+      if (WK[w].mon + 6 < tn) W.review = reviewWeek(w, rowsW, done);
+    }
+    // Wochen-Quests
+    const weeks = {};
+    for (const r of PLAN) (weeks[r.w] = weeks[r.w] || []).push(r);
+    const quests = []; let questXP = 0;
+    for (const w of Object.keys(weeks).map(Number).sort((a, b) => a - b)) {
+      const us = weeks[w], runs = us.filter(isRun), kr = us.filter(r => !isRun(r));
+      const runsDone = runs.filter(r => done.has(r.key)).length, krDone = kr.filter(r => done.has(r.key)).length;
+      const end = Math.max(...us.map(r => r.dn)), start = Math.min(...us.map(r => r.dn));
+      const complete = runsDone === runs.length, perfect = complete && krDone === kr.length;
+      const over = end < tn;
+      const xp = (complete ? 100 : 0) + (perfect && kr.length ? 50 : 0);
+      if (complete) questXP += xp;
+      quests.push({ w, runs: runs.length, runsDone, kr: kr.length, krDone, complete, perfect, over, xp, start, end, km: us.reduce((a, r) => a + (kmOf(r, st) || 0), 0), kmIst: us.reduce((a, r) => a + (done.has(r.key) && done.get(r.key).e.km || 0), 0) });
+    }
+    // Serie: aufeinanderfolgende erledigte Einheiten bis heute
+    let streak = 0, best = 0, cur = 0;
+    for (const r of PLAN) {
+      if (r.dn > tn) break;
+      if (done.has(r.key)) { cur++; best = Math.max(best, cur); } else if (r.dn < tn) cur = 0;
+    }
+    streak = cur;
+    let wkStreak = 0, wkBest = 0, wc = 0;
+    for (const q of quests) { if (q.start > tn) break; if (q.complete) { wc++; wkBest = Math.max(wkBest, wc); } else if (q.over) wc = 0; }
+    wkStreak = wc;
+    // Statistik
+    const runRows = rows.filter(x => x.e.kind === 'run');
+    const totalKm = runRows.reduce((a, x) => a + (x.e.km || 0), 0);
+    const longest = Math.max(0, ...runRows.map(x => x.e.km || 0));
+    const sCount = rows.filter(x => x.ev.rank === 'S' && x.e.kind === 'run').length;
+    const hrOk = runRows.filter(x => x.ev.group === 'easy' && x.ev.parts.find(p => p.k === 'hf' && p.s === 100)).length;
+    const kraftN = rows.filter(x => x.e.kind === 'kraft').length, mobN = mobDays.size;
+    const bestTest = km => Math.min(Infinity, ...tests.filter(t => t !== T0 && Math.abs(t.km - km) < .2).map(t => t.sec));
+    const winter = runRows.filter(x => { const mo = +x.e.d.slice(5, 7); return mo === 12 || mo <= 2; }).length;
+    const festive = runRows.some(x => ['12-24', '12-31', '01-01'].includes(x.e.d.slice(5)));
+    const gpRow = done.get(PLAN.find(r => r.d === GP && r.t === 'Test').key);
+    const raceRow = done.get(PLAN[PLAN.length - 1].key);
+    const A = [
+      ['first', 'Erster Schritt', 'Ersten Lauf eingetragen', 50, runRows.length, 1],
+      ['week1', 'Wochen-Quest', 'Erste komplette Trainingswoche', 100, quests.filter(q => q.complete).length, 1],
+      ['wk3', 'Drei am Stück', '3 komplette Wochen in Folge', 150, wkBest, 3],
+      ['wk6', 'Sechser-Pack', '6 komplette Wochen in Folge', 300, wkBest, 6],
+      ['wk12', 'Eiserne Disziplin', '12 komplette Wochen in Folge', 600, wkBest, 12],
+      ['km100', 'Die ersten 100', '100 km gesamt', 100, totalKm, 100],
+      ['km250', 'Viertelvoll', '250 km gesamt', 200, totalKm, 250],
+      ['km500', 'Halbes Tausend', '500 km gesamt', 400, totalKm, 500],
+      ['km1000', 'Tausender', '1000 km gesamt', 800, totalKm, 1000],
+      ['km1500', 'Kilometer-Konto', '1500 km gesamt', 1000, totalKm, 1500],
+      ['l15', 'Langstrecke', '15 km am Stück', 100, longest, 15],
+      ['l21', 'Halbe Sache', '21,1 km am Stück', 200, longest, 21.1],
+      ['l30', 'Die 30er-Mauer', '30 km am Stück', 400, longest, 30],
+      ['s1', 'Perfekter Lauf', 'Erster Lauf mit Rang S', 75, sCount, 1],
+      ['s10', 'S-Serie', '10 Läufe mit Rang S', 250, sCount, 10],
+      ['hr15', 'Pulsdisziplin', '15 lockere Läufe unter der HF-Grenze', 200, hrOk, 15],
+      ['k10', 'Kraftpaket', '10 Krafteinheiten', 100, kraftN, 10],
+      ['k30', 'Stahlwaden', '30 Krafteinheiten', 300, kraftN, 30],
+      ['m20', 'Geschmeidig', '20 Mobility-Sessions', 150, mobN, 20],
+      ['streak10', 'Im Fluss', '10 Einheiten in Folge ohne Lücke', 150, best, 10],
+      ['streak30', 'Unaufhaltsam', '30 Einheiten in Folge ohne Lücke', 400, best, 30],
+      ['t5', 'Kalibriert', '5-km-Test absolviert', 150, isFinite(bestTest(5)) ? 1 : 0, 1],
+      ['sub22', 'Sub 22', '5 km unter 22:00', 400, isFinite(bestTest(5)) && bestTest(5) < 1320 ? 1 : 0, 1],
+      ['hm', 'Checkpunkt Halbmarathon', 'Halbmarathon unter 1:46 h', 500, isFinite(bestTest(21.0975)) && bestTest(21.0975) < 6360 ? 1 : 0, 1],
+      ['t10', 'Checkpunkt 10 km', '10 km unter 46:00', 500, isFinite(bestTest(10)) && bestTest(10) < 2760 ? 1 : 0, 1],
+      ['winter', 'Winterläufer', '20 Läufe zwischen Dezember und Februar', 200, winter, 20],
+      ['fest', 'Feiertagsläufer', 'Lauf an Heiligabend, Silvester oder Neujahr', 75, festive ? 1 : 0, 1],
+      ['check', 'Ziel im Blick', 'Ersten Ziel-Check gemacht', 100, (cfg.checksDone || []).length, 1],
+      ['gp', 'Generalprobe', 'Generalprobe mit Rang A oder besser', 400, gpRow && gpRow.ev.q >= 80 ? 1 : 0, 1],
+      ['fin', 'Berlin-Finisher', 'Marathon Berlin gelaufen', 2000, raceRow ? 1 : 0, 1],
+      ['sub330', 'Sub 3:30', 'Marathon unter 3:30 h', 1500, raceRow && raceRow.e.sec && raceRow.e.sec < 12600 ? 1 : 0, 1]
+    ].map(([id, name, desc, xp, curv, goal]) => ({ id, name, desc, xp, cur: curv, goal, done: curv >= goal }));
+    const achXP = A.filter(a => a.done).reduce((s, a) => s + a.xp, 0);
+    const entryXP = rows.reduce((s, x) => s + x.ev.xp, 0);
+    const total = entryXP + questXP + achXP;
+    const c = ctxAt(today, st);
+    return { rows, done, quests, streak, bestStreak: best, wkStreak, wkBest, totalKm, longest, A, achXP, questXP, entryXP, total, level: levelOf(total), ctx: c, tests, st, today, match: m };
+  }
+
+  /* Level: 42 Level = 42 Kilometer der Strecke */
+  const K = 96, EXP = 1.62;
+  const lvlXP = L => L <= 1 ? 0 : Math.round(K * Math.pow(L - 1, EXP) / 10) * 10;
+  const TITLES = ['Couch-Flüchtling', 'Kiez-Jogger', 'Spree-Läufer', 'Tiergarten-Runner', 'Tempelhof-Flieger', 'Schwellen-Stürmer', 'Halbmarathon-Held', 'Kilometer-Fresser', 'Intervall-Krieger', 'Long-Run-Legende', 'MRT-Maschine', 'Ausdauer-Titan', 'Startblock-bereit', 'Tor-Anwärter'];
+  const titleOf = L => L >= 42 ? 'Berlin-Bezwinger' : TITLES[Math.min(TITLES.length - 1, Math.floor((L - 1) / 3))];
+  function levelOf(xp) {
+    let L = 1; while (L < 42 && xp >= lvlXP(L + 1)) L++;
+    const a = lvlXP(L), b = L < 42 ? lvlXP(L + 1) : a;
+    return { L, title: titleOf(L), xp, from: a, to: b, pct: L < 42 ? (xp - a) / (b - a) : 1 };
+  }
+
+  /* Ziel-Check */
+  function sollAt(date, st) {
+    const P0 = predict(vdot(T0.km, T0.sec), 42.195), G = goalAt(date, st);
+    const f = clamp((dn(date) - dn(T0.d)) / (dn(GP) - dn(T0.d)), 0, 1);
+    return P0 + (G - P0) * f;
+  }
+  function checkState(res) {
+    const doneC = res.st.cfg.checksDone || [], t = res.today;
+    const due = CHECKS.find(([d]) => d <= t && !doneC.includes(d));
+    const next = CHECKS.find(([d]) => d > t && !doneC.includes(d));
+    let rec = null;
+    if (due) {
+      const P = res.ctx.pred, S = sollAt(t, res.st), G = res.ctx.goal, diff = P - S;
+      let to = G, why = 'Du liegst im Soll. Ziel bleibt.';
+      if (diff <= -180) { to = Math.max(G - 300, Math.ceil((P - (dn(RACE) - dn(t)) / 7 * 15) / 300) * 300); to = Math.min(to, G - 300); why = 'Du bist ' + fmt(-diff) + ' schneller als der Soll-Verlauf. Zeit für ein schärferes Ziel.'; }
+      else if (diff >= 720) { to = G + 600; why = 'Du liegst ' + fmt(diff) + ' hinter dem Soll-Verlauf. Ein realistischeres Ziel hält dich im Spiel.'; }
+      else if (diff >= 360) { to = G + 300; why = 'Du liegst ' + fmt(diff) + ' hinter dem Soll-Verlauf. 5 Minuten Puffer helfen.'; }
+      rec = { P, S, G, diff, to, why };
+    }
+    return { due, next, rec };
+  }
+  const reqTimes = goal => { const V = vdotForMarathon(goal); return { V, k5: predict(V, 5), k10: predict(V, 10), hm: predict(V, 21.0975) }; };
+
+  return { WK, WIDX, weekOfDn, kmOf, PROGMON, HRSLOPE, isDeload, PLAN, BYKEY, RACE, GP, T0, CHECKS, GOAL0, dn, ds, todayS, vdot, predict, fmt, target, groupOf, testKmOf, isRun, multOf, compute, evalEntry, ctxAt, levelOf, lvlXP, titleOf, checkState, sollAt, reqTimes, rankOf, RPEIDEAL };
+})();
+if (typeof module !== 'undefined') module.exports = CORE;
+</script>
+<script>
+{
+const C = CORE, $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const de = (x, d = 0) => Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const kmf = x => { const r = Math.round(x * 10) / 10; return de(r, r % 1 ? 1 : 0); };
+const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], WDL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], MO = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const dt = s => new Date(C.dn(s) * 864e5);
+const dS = s => { const t = dt(s); return WD[t.getUTCDay()] + ' ' + t.getUTCDate() + '.' + (t.getUTCMonth() + 1) + '.'; };
+const dL = s => { const t = dt(s); return WDL[t.getUTCDay()] + ', ' + t.getUTCDate() + '. ' + MO[t.getUTCMonth()]; };
+const dD = s => { const t = dt(s); return String(t.getUTCDate()).padStart(2, '0') + '.' + String(t.getUTCMonth() + 1).padStart(2, '0') + '.'; };
+const fmt = C.fmt, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const uid = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const defCfg = () => ({ goalLog: [], checksDone: [], manualTests: [], lthr: 175 });
+const S = { entries: new Map(), cfg: defCfg(), db: null, mode: 'pending', res: null, prevL: null, prevA: null, ready: false, filter: 'all', open: null, local: null, form: null, mcp: null, canSync: null, sync: null, trig: null };
+const WEEKS = window.WEEKS;
+
+/* Übungen: Name -> [Dosis, Ausführung, YouTube-Suche] */
+const EX = {
+  'Wadendehnung an der Wand': ['je Seite 2× 30 s, Knie gestreckt und gebeugt', 'Ferse bleibt am Boden, Hüfte nach vorn schieben. Mit gebeugtem Knie erreichst du den tiefen Wadenmuskel (Soleus).', 'Wadendehnung an der Wand Läufer'],
+  'Hüftbeuger im Halbkniestand': ['je Seite 2× 30 s', 'Becken leicht aufrichten, Po des hinteren Beins anspannen, dann sanft nach vorn schieben. Kein Hohlkreuz.', 'Hüftbeuger dehnen Halbkniestand'],
+  "World's Greatest Stretch": ['je Seite 5 Wiederholungen', 'Großer Ausfallschritt, Ellbogen Richtung Fußinnenseite, dann den Arm zur Decke aufdrehen und dem Blick folgen.', "World's Greatest Stretch Anleitung"],
+  '90/90 Hüftrotation': ['8 Wechsel', 'Sitzend, beide Knie 90° gebeugt. Knie langsam zur anderen Seite kippen, Oberkörper bleibt aufrecht.', '90 90 Hüftmobilisation Übung'],
+  'Taube': ['je Seite 30–45 s', 'Vorderes Schienbein quer vor dem Körper, Hüfte gerade Richtung Boden sinken lassen. Dehnt Gesäß und Piriformis.', 'Taube Dehnung Gesäß Pigeon Stretch'],
+  'Beinrückseite mit Band': ['je Seite 30 s', 'Rückenlage, Band um den Fuß, Bein gestreckt anheben, bis es zieht. Nicht wippen.', 'Beinrückseite dehnen Rückenlage Band'],
+  'Open Book': ['je Seite 8 Wiederholungen', 'Seitlage, Knie angewinkelt. Oberen Arm wie ein Buch aufklappen, Blick folgt der Hand. Mobilisiert die Brustwirbelsäule.', 'Open Book Übung Brustwirbelsäule'],
+  'Faszienrolle': ['je Bereich ca. 60 s, optional', 'Wade, Oberschenkel vorn und außen langsam rollen, auf festen Stellen kurz verweilen. Nicht über Knochen oder Gelenke.', 'Faszienrolle Wade Oberschenkel Läufer'],
+  'Beinpendeln': ['je Bein 10× vor/zurück, 10× seitlich', 'Locker an einer Wand abstützen, Bein aus der Hüfte schwingen, Oberkörper ruhig.', 'Beinpendeln Leg Swings Aufwärmen'],
+  'Hüftkreisen': ['je Seite 8', 'Knie anheben und nach außen öffnen (Hüfttor), dann andersherum.', 'Hüfttor Hip Circles Aufwärmen Läufer'],
+  'Kniehebelauf (A-Skips)': ['2× 20 m', 'Kurze, schnelle Schritte, Knie aktiv anheben, auf dem Vorfuß landen, Arme mitnehmen.', 'Kniehebelauf A-Skips Lauf ABC'],
+  'Anfersen': ['2× 20 m', 'Ferse locker Richtung Gesäß, kurze Bodenkontakte, aufrecht bleiben.', 'Anfersen Lauf ABC Technik'],
+  'Steigerungen': ['4–6× 20 s auf ca. 90 %', 'Locker beschleunigen, nicht sprinten. Dazwischen 40 s gehen oder traben.', 'Steigerungsläufe Laufen Anleitung'],
+  'Kniebeuge': ['laut Plan', 'Füße schulterbreit, Knie folgen den Zehen, Hüfte nach hinten unten, Rücken neutral, Fersen am Boden.', 'Kniebeuge richtig ausführen'],
+  'Goblet Squat': ['3× 8–10, Gewicht steigern', 'Kurzhantel oder Kettlebell vor der Brust, aufrecht tief beugen, Ellbogen zwischen die Knie.', 'Goblet Squat richtig ausführen'],
+  'Ausfallschritte': ['laut Plan', 'Großer Schritt nach vorn, hinteres Knie Richtung Boden, vorderes Knie über dem Fuß.', 'Ausfallschritte richtig ausführen'],
+  'Bulgarian Split Squat': ['3× 8–10 je Seite', 'Hinterer Fuß auf der Bank, vorderes Bein beugen, Oberkörper leicht nach vorn, Knie stabil.', 'Bulgarian Split Squat richtig'],
+  'Split Squat': ['2× 6–8 je Seite, schwer', 'Wie Ausfallschritt im Stand, beide Füße bleiben stehen. Kontrolliert ab, kraftvoll hoch.', 'Split Squat richtig ausführen'],
+  'Rumänisches Kreuzheben': ['3× 8–10', 'Knie leicht gebeugt, Hüfte nach hinten schieben, Hantel nah am Bein, Rücken gerade. Zieht in der Beinrückseite.', 'Rumänisches Kreuzheben richtig'],
+  'Kreuzheben': ['2× 6–8, schwer', 'Stange über der Fußmitte, Rücken neutral, aus Beinen und Hüfte drücken. Nicht bis zur Erschöpfung.', 'Kreuzheben richtig ausführen'],
+  'Wadenheben': ['laut Plan', 'Langsam hoch auf die Zehen, oben kurz halten, langsam ablassen, gern auf einer Stufe.', 'Wadenheben richtig ausführen'],
+  'Einbeiniges Wadenheben': ['je Seite 2–3× 12–15', 'Auf einer Stufe, volle Bewegung, langsam ablassen. Schützt Achillessehne und Wade.', 'einbeiniges Wadenheben Läufer'],
+  'Glute Bridge': ['laut Plan', 'Rückenlage, Füße nah am Po, Becken anheben bis Knie, Hüfte und Schulter eine Linie bilden. Oben Po anspannen.', 'Glute Bridge richtig ausführen'],
+  'Hip Thrust': ['3× 8–10, Gewicht steigern', 'Schultern auf der Bank, Hantel auf der Hüfte, Becken kraftvoll strecken, Kinn zur Brust.', 'Hip Thrust richtig ausführen'],
+  'Plank': ['30–45 s', 'Unterarmstütz, Körper eine gerade Linie, Bauch und Po fest, nicht durchhängen.', 'Plank Unterarmstütz richtig'],
+  'Seitstütz': ['je Seite 30 s', 'Ellbogen unter der Schulter, Hüfte hoch, Körper in einer Linie.', 'Seitstütz richtig ausführen'],
+  'Dead Bug': ['2× 8–10 je Seite', 'Rückenlage, Arme und Beine angehoben. Gegengleich Arm und Bein strecken, unterer Rücken bleibt am Boden.', 'Dead Bug Übung richtig'],
+  'Clamshells': ['2× 15 je Seite', 'Seitlage, Knie gebeugt, oberes Knie öffnen wie eine Muschel, Becken bleibt stehen. Gern mit Miniband.', 'Clamshells Übung Miniband']
+};
+const MOB = ['Wadendehnung an der Wand', 'Hüftbeuger im Halbkniestand', "World's Greatest Stretch", '90/90 Hüftrotation', 'Taube', 'Beinrückseite mit Band', 'Open Book', 'Faszienrolle'];
+const WARM = ['Beinpendeln', 'Hüftkreisen', 'Kniehebelauf (A-Skips)', 'Anfersen', 'Steigerungen'];
+const KR = ['Kniebeuge', 'Goblet Squat', 'Ausfallschritte', 'Bulgarian Split Squat', 'Split Squat', 'Rumänisches Kreuzheben', 'Kreuzheben', 'Wadenheben', 'Einbeiniges Wadenheben', 'Glute Bridge', 'Hip Thrust', 'Plank', 'Seitstütz', 'Dead Bug', 'Clamshells'];
+const kraftSet = r => { const d = r.det || ''; if (/^Einstieg/.test(d)) return ['Kniebeuge', 'Ausfallschritte', 'Wadenheben', 'Glute Bridge', 'Plank', 'Seitstütz']; if (/^Kniebeuge oder/.test(d)) return ['Goblet Squat', 'Rumänisches Kreuzheben', 'Bulgarian Split Squat', 'Wadenheben', 'Hip Thrust', 'Plank', 'Seitstütz', 'Dead Bug']; if (/^Kurz/.test(d)) return ['Seitstütz', 'Dead Bug', 'Clamshells', 'Einbeiniges Wadenheben', 'Glute Bridge']; if (/^Erhalt/.test(d)) return ['Kreuzheben', 'Split Squat', 'Einbeiniges Wadenheben', 'Plank', 'Seitstütz', 'Dead Bug']; return ['Plank', 'Seitstütz', 'Dead Bug', 'Wadenheben', '90/90 Hüftrotation', 'Open Book']; };
+const exLi = n => { const x = EX[n]; return `<li class="ex"><div><b>${esc(n)}</b><span>${esc(x[0])}</span></div><a class="vid" href="${esc(yt(x[2]))}" target="_blank" rel="noopener">Video</a></li>`; };
+
+/* Speicher: Claude-Datenbank, sonst Browser */
+const LS = 'marathonquest-v1';
+function loadLocal() { try { const o = JSON.parse(localStorage.getItem(LS) || 'null'); if (o) return o; } catch (e) { } return null; }
+function saveLocal() { if (S.mode === 'db' || S.mode === 'supa') return; try { localStorage.setItem(LS, JSON.stringify({ entries: [...S.entries.values()], cfg: S.cfg })); } catch (e) { } }
+function dbErr(e) { const c = e && e.code; if (c === 'quota_exceeded') toast('<span>Speicher voll: bitte alte Einträge löschen.</span>'); else if (c === 'revoked' || c === 'not_granted') setStore('Speicher nicht erreichbar, Änderungen gehen verloren'); else if (c === 'invalid_argument') setStore('Nur Lesen: du kannst hier nichts speichern'); }
+const clean = o => JSON.parse(JSON.stringify(o));
+async function putMany(list) {
+  for (const e of list) S.entries.set(e.id, e);
+  refresh();
+  if (S.mode === 'supa') { const { error } = await sb.from('docs').upsert(list.map(e => ({ user_id: sbUser.id, path: 'runs/' + e.id, data: clean(e), updated_at: new Date().toISOString() })), { onConflict: 'user_id,path' }); if (error) supaErr(error); return; }
+  if (S.db) { for (const e of list) { try { await S.db.collection('runs').doc(e.id).set(clean(e)); } catch (err) { dbErr(err); } } } else saveLocal();
+}
+const putEntry = e => putMany([e]);
+async function delEntry(id) { S.entries.delete(id); refresh(); if (S.mode === 'supa') { const { error } = await sb.from('docs').delete().eq('path', 'runs/' + id); if (error) supaErr(error); return; } if (S.db) { try { await S.db.collection('runs').doc(id).delete(); } catch (err) { dbErr(err); } } else saveLocal(); }
+let cfgQ = Promise.resolve();
+function putCfg(patch) { Object.assign(S.cfg, patch); refresh(); if (S.mode === 'supa') { const snap = clean(S.cfg); cfgQ = cfgQ.then(() => sb.from('docs').upsert({ user_id: sbUser.id, path: 'cfg/main', data: snap, updated_at: new Date().toISOString() }, { onConflict: 'user_id,path' })).then(r => r && r.error && supaErr(r.error)); return; } if (S.db) { const snap = clean(S.cfg); cfgQ = cfgQ.then(() => S.db.doc('cfg/main').set(snap)).catch(dbErr); } else saveLocal(); }
+function setStore(t) { $('#store').textContent = t; }
+
+/* Rechnen + Ereignisse (Level-Up, Erfolge) */
+function refresh() {
+  S.res = C.compute([...S.entries.values()], S.cfg);
+  const R = S.res;
+  if (S.ready) {
+    if (S.prevL != null && R.level.L > S.prevL) setTimeout(() => levelUp(R.level), 900);
+    if (S.prevA) { const nw = R.A.filter(a => a.done && !S.prevA.has(a.id)); if (nw.length) setTimeout(() => toast(`<b>+${nw.reduce((s, a) => s + a.xp, 0)}</b><span>Erfolg freigeschaltet: ${esc(nw.map(a => a.name).join(', '))}</span>`), 2600); }
+    S.prevL = R.level.L; S.prevA = new Set(R.A.filter(a => a.done).map(a => a.id));
+  }
+  const days = C.dn(C.RACE) - C.dn(R.today);
+  if (S.res) setTimeout(onCfgSync, 0);
+  $('#countdown').textContent = days > 0 ? `noch ${days} Tage bis Berlin` : days === 0 ? 'Heute ist Renntag' : 'Berlin 2027 ist gelaufen';
+  render();
+}
+function markReady() { if (S.ready) return; S.ready = true; S.prevL = S.res.level.L; S.prevA = new Set(S.res.A.filter(a => a.done).map(a => a.id)); }
+
+/* Hilfen für Darstellung */
+const weekOf = d => { let w = WEEKS[0]; for (const x of WEEKS) if (x.mo <= d) w = x; return w; };
+const unitName = (e, r) => r ? r.u : e.kind === 'run' ? (e.title || 'Freier Lauf') : e.kind === 'kraft' ? (e.title || 'Kraft (ungeplant)') : 'Mobility';
+const pace = e => e.km > 0 && e.sec > 0 ? fmt(e.sec / e.km) + ' /km' : null;
+const statLine = e => e.kind === 'run' ? [e.km ? kmf(e.km) + ' km' : null, e.sec ? fmt(e.sec) : null, pace(e), e.hr ? 'Ø ' + e.hr + ' bpm' : null, e.rpe ? 'Gefühl ' + e.rpe + '/10' : null].filter(Boolean).join(' · ') : e.kind === 'kraft' ? [e.min ? Math.round(e.min) + ' min' : null, e.full === true ? 'komplett & sauber' : e.full === false ? 'teilweise' : null].filter(Boolean).join(' · ') : '10 min Mobility';
+const stamp = (rk, sm) => `<span class="stamp ${sm ? 'sm ' : ''}r-${esc(rk)}" title="Rang ${esc(rk)}">${esc(rk)}</span>`;
+const maxXP = r => r.t === 'Kraft' ? C.evalEntry({ kind: 'kraft', full: true, d: r.d }, r, 'exakt', S.res.st).xp : Math.round(C.kmOf(r, S.res.st) * 10 * C.multOf(r) * 1.2) + 15;
+const rowOf = id => S.res.rows.find(x => x.e.id === id);
+const GROUPNAME = { easy: 'Lockerer Lauf', mixed: 'Lauf mit Tempoabschnitten', quality: 'Qualitätseinheit', test: 'Test', race: 'Wettkampf', kraft: 'Kraft', mobility: 'Mobility' };
+
+function partsHTML(ev) {
+  if (!ev.parts || !ev.parts.length) return '';
+  const W = ev.parts.filter(p => p.s != null).reduce((a, p) => a + p.w, 0) || 1;
+  return `<div class="parts">${ev.parts.map(p => `<div class="part"><span>${esc(p.label)} <span class="muted">${p.s == null ? '' : Math.round(p.w / W * 100) + ' %'}</span></span><div class="mbar"><i style="width:${p.s == null ? 0 : p.s}%"></i></div><span class="pv">${p.s == null ? '–' : p.s}</span><span class="pi">${esc(p.info)}</span></div>`).join('')}</div>`;
+}
+function formula(ev) {
+  if (ev.group === 'mobility') return 'Mobility: 15 XP, einmal pro Tag.';
+  if (ev.group === 'kraft') return `Basis ${ev.base} XP × ${de(ev.factor, 1)} (Ausführung)${ev.bonus ? ' + ' + ev.bonus + ' Plan-Treue' : ''} = <b>${ev.xp} XP</b>`;
+  return `${kmf(ev.kmEff || 0)} km × 10 × ${de(ev.mult || 1, 2)} (${esc(GROUPNAME[ev.group])}) = ${ev.base} Basis · × ${de(ev.factor, 2)} Güte (${ev.q}/100)${ev.bonus ? ' · + ' + ev.bonus + ' Plan-Treue' : ''} = <b>${ev.xp} XP</b>`;
+}
+
+/* ---------- Ansicht: Heute ---------- */
+function vHeute() {
+  const R = S.res, t = R.today, lv = R.level, wk = weekOf(t);
+  const nextXP = lv.L < 42 ? lv.to - lv.xp : 0;
+  $('#bib').innerHTML = `<span class="pin" style="left:6px;top:36px"></span><span class="pin" style="right:6px;top:36px"></span><span class="pin" style="left:6px;bottom:8px"></span><span class="pin" style="right:6px;bottom:8px"></span>
+    <div class="strip"><span>Training Berlin 2027</span><span>Level</span></div>
+    <div class="num">${String(lv.L).padStart(2, '0')}</div>
+    <div class="ttl">${esc(lv.title)}</div><div class="who">Marcel · km ${kmf(lv.L >= 42 ? 42.195 : (lv.L - 1 + lv.pct) / 41 * 42.195)} von 42,2</div>
+    <div class="xpbar"><i style="width:${Math.round(lv.pct * 100)}%"></i></div>
+    <div class="xpt"><b>${de(lv.xp)} XP</b> · ${lv.L < 42 ? 'noch ' + de(nextXP) + ' bis Level ' + (lv.L + 1) : 'Maximallevel'}</div>`;
+  // Heute
+  const units = C.PLAN.filter(r => r.d === t);
+  let h = `<div class="kick"><span>Heute · ${esc(dL(t))}</span><span>${esc(wk.ph || '')} · Woche ${wk.w} von 42</span></div>`;
+  if (!units.length) {
+    const nx = C.PLAN.find(r => r.d > t);
+    h += `<div class="unit"><h1>${t > C.RACE ? 'Geschafft.' : 'Ruhetag'}</h1><p class="det">${t > C.RACE ? 'Der Plan ist durch. Trag deinen Marathon ein, falls noch nicht geschehen.' : 'Heute steht nichts an. Erholung ist Teil des Plans: Schlaf, Essen, vielleicht 10 Minuten Mobility.'}</p>${nx ? `<p class="seg">Nächste Einheit: <b>${esc(dS(nx.d))} · ${esc(nx.u)}</b></p>` : ''}</div>`;
+  }
+  for (const r of units) h += unitBlock(r, true);
+  if (!units.some(r => r.t === 'Kraft' && /Mobilität/.test(r.u))) h += mobBlock(t, units.some(C.isRun));
+  $('#today').innerHTML = h;
+  $('#goalcard').innerHTML = goalHTML(false);
+  $('#questcard').innerHTML = questHTML(wk);
+  // Woche
+  $('#weekh').textContent = `Woche ${wk.w} · ${dD(wk.mo)} bis ${dD(C.ds(C.dn(wk.mo) + 6))}`;
+  let wh = '';
+  for (let i = 0; i < 7; i++) {
+    const d = C.ds(C.dn(wk.mo) + i), us = C.PLAN.filter(r => r.d === d), past = d < t;
+    if (!us.length) { const extra = R.rows.filter(x => x.e.d === d && x.e.kind === 'run'); wh += `<div class="day rest ${d === t ? 'today' : ''}"><span class="dn">${esc(dS(d))}</span><small>${extra.length ? 'Extra-Lauf' : 'frei'}</small>${extra.length ? stamp(extra[0].ev.rank, 1) : ''}</div>`; continue; }
+    const r = us.find(C.isRun) || us[0], dn = R.done.get(r.key);
+    const lbl = r.t === 'Kraft' ? 'Kraft' : kmf(C.kmOf(r, R.st)) + ' km';
+    const sub = r.t === 'Kraft' ? '' : r.t === 'Qualität' ? 'Tempo' : r.t === 'Lang' ? 'Lang' : r.t === 'Test' ? 'Test' : r.t === 'Rennen' ? 'Rennen' : 'Locker';
+    wh += `<button class="day ${d === t ? 'today' : ''} ${past && !dn ? 'miss' : ''}" data-act="unit" data-key="${esc(r.key)}"><span class="dn">${esc(dS(d))}</span><b>${esc(lbl)}</b><small>${esc(sub)}${us.length > 1 ? ' + Kraft' : ''}</small>${dn ? stamp(dn.ev.rank, 1) : past ? '<small>verpasst</small>' : ''}</button>`;
+  }
+  $('#week').innerHTML = wh;
+  const rec = [...R.rows].filter(x => !x.ev.dup).sort((a, b) => a.e.d < b.e.d ? 1 : a.e.d > b.e.d ? -1 : (b.e.t || 0) - (a.e.t || 0)).slice(0, 6);
+  $('#recent').innerHTML = rec.length ? rec.map(itemHTML).join('') : `<div class="empty">Noch keine Einträge. Trag deinen ersten Lauf ein oder importiere deine Garmin-Daten unter <a href="#garmin">Garmin</a>.</div>`;
+}
+function unitBlock(r, big) {
+  const R = S.res, dn = R.done.get(r.key), c = C.ctxAt(r.d, R.st), tg = C.target(r, c);
+  let h = `<div class="unit">${big ? `<h1>${esc(r.u)}</h1>` : `<h2>${esc(r.u)}</h2>`}`;
+  if (dn) {
+    h += `<div class="res">${stamp(dn.ev.rank)}<div><div class="xp">+${dn.ev.xp} XP</div><div class="muted">${esc(statLine(dn.e))}</div></div></div>`;
+    if (dn.ev.provisional) h += `<p class="seg">Noch nicht vollständig bewertet: ergänze Gefühl und Tempoabschnitte für den echten Rang.</p>`;
+    h += `<div class="acts"><button class="btn ${dn.ev.provisional ? 'hot' : 'ghost'}" data-act="edit" data-id="${esc(dn.e.id)}">${dn.ev.provisional ? 'Bewertung ergänzen' : 'Details & bearbeiten'}</button></div>`;
+  } else if (r.t === 'Kraft') {
+    h += `<div class="mets"><div class="met"><b>${esc((r.u.match(/\(([^)]+)\)/) || [, ''])[1])}</b><span>Dauer</span></div><div class="met"><b>bis ${maxXP(r)} XP</b><span>bei sauberer Ausführung</span></div></div><p class="det">${esc(r.det)}</p><ul class="exl">${kraftSet(r).map(exLi).join('')}</ul><div class="acts"><button class="btn" data-act="unit" data-key="${esc(r.key)}">Kraft eintragen</button></div>`;
+  } else {
+    h += `<div class="mets"><div class="met"><b>${kmf(C.kmOf(r, R.st))} km</b><span>Distanz${R.st.adj[r.key] != null ? ' inkl. Bonus' : ''}</span></div><div class="met"><b>${esc(tg.pace.replace(' /km', ''))}</b><span>${/\d/.test(tg.pace) ? 'Tempo min/km' : 'Tempo'}</span></div><div class="met"><b>${esc(tg.hr)}</b><span>Herzfrequenz</span></div><div class="met"><b>bis ${maxXP(r)} XP</b><span>${esc(GROUPNAME[C.groupOf(r)])}</span></div></div>`;
+    if (tg.seg) h += `<p class="seg">${esc(tg.seg)}</p>`;
+    if (tg.note) h += `<p class="seg">${esc(tg.note)}</p>`;
+    if (tg.orig) h += `<p class="seg">An deine Form angepasst (${esc(tg.orig)}). Gesteuert wird nach Puls: unter ${esc(String(c.Z.Locker.hr[1]))} bleiben.</p>`;
+    if (R.st.adj[r.key] != null) h += `<p class="seg">Bonus: +1 km, weil Woche ${c.week ? c.week.w - 2 : ''} stark war.</p>`;
+    h += `<p class="det">${esc(r.det)}</p>`;
+    if (['quality', 'test', 'race'].includes(C.groupOf(r))) h += `<details><summary class="muted">Aufwärmen vor der Einheit (5 Übungen)</summary><ul class="exl">${WARM.map(exLi).join('')}</ul></details>`;
+    h += `<div class="acts"><button class="btn" data-act="unit" data-key="${esc(r.key)}">Lauf eintragen</button><button class="btn ghost" data-act="sync">Mit Garmin syncen</button></div>`;
+  }
+  return h + '</div>';
+}
+function mobBlock(t, afterRun) {
+  const done = S.res.rows.some(x => x.e.kind === 'mobility' && x.e.d === t);
+  return `<div class="bonus"><div class="row2"><h3>Bonus-Quest: 10 min Mobility ${afterRun ? 'nach dem Lauf' : ''}</h3><span class="nw" style="font-weight:700;color:var(--hot)">+15 XP</span></div>
+  <ul class="exl">${MOB.slice(0, 5).map(exLi).join('')}</ul>
+  <div class="acts">${done ? '<span class="btn ghost" aria-disabled="true">Heute erledigt</span>' : `<button class="btn hot" data-act="mob" data-d="${t}">Mobility erledigt</button>`}<a class="btn ghost" href="#uebungen">Alle Übungen</a></div></div>`;
+}
+function goalHTML(big) {
+  const R = S.res, c = R.ctx, P = c.pred, G = c.goal, P0 = C.predict(C.vdot(C.T0.km, C.T0.sec), 42.195), soll = C.sollAt(R.today, R.st);
+  const span = P0 - G, pct = span > 0 ? clamp((P0 - P) / span, 0, 1) : (P <= G ? 1 : 0), sp = span > 0 ? clamp((P0 - soll) / span, 0, 1) : 1;
+  const gap = P - G, cs = C.checkState(R);
+  const src = c.test === C.T0 ? 'Startwert aus der Excel (5 km in 24:30, geschätzt)' : `${esc(c.test.label)} am ${dD(c.test.d)}: ${fmt(c.test.sec)}`;
+  return `<div class="kick"><span>Zielzeit Marathon</span><span>Prognose</span></div>
+  <div class="row2"><div class="big">${fmt(G)}</div><div class="big" style="color:var(--blue)">${fmt(P)}</div></div>
+  <div class="gbar" title="Fortschritt von der Startprognose zur Zielzeit"><i style="width:${Math.round(pct * 100)}%"></i><span class="soll" style="left:${(sp * 100).toFixed(1)}%" title="Soll heute: ${fmt(soll)}"></span></div>
+  <div class="gl"><span>Start ${fmt(P0)}</span><span>Ziel ${fmt(G)}</span></div><div class="gl" style="justify-content:flex-start;gap:6px;margin-top:2px"><i style="display:inline-block;width:3px;height:14px;background:var(--ink);border-radius:2px;vertical-align:-2px"></i><span>Soll-Verlauf heute: ${fmt(soll)} ${P <= soll ? '· du liegst im Soll' : '· du liegst ' + fmt(P - soll) + ' dahinter'}</span></div>
+  <p style="margin:12px 0 0;font-weight:600">${gap > 0 ? `Noch ${fmt(gap)} bis ${fmt(G)}. ${Math.round(pct * 100)} % des Wegs geschafft.` : `Du bist ${fmt(-gap)} schneller als dein Ziel.`}</p>
+  <p class="note">Prognose aus: ${src}. Sie ändert sich nur mit Tests, damit du dich nicht an Tagesform aufreibst.</p>
+  ${big ? '' : cs.due ? `<div class="acts"><a class="btn hot" href="#ziel">Ziel-Check verfügbar: ${esc(cs.due[1])}</a></div>` : cs.next ? `<p class="note">Ziel gesperrt bis zum nächsten Ziel-Check am <b>${dD(cs.next[0])}</b> (${esc(cs.next[1])}), in ${C.dn(cs.next[0]) - C.dn(R.today)} Tagen.</p>` : ''}
+  ${big ? '' : '<div class="acts"><a class="btn ghost sm" href="#ziel">Ziel & Prognose im Detail</a></div>'}`;
+}
+function questHTML(wk) {
+  const R = S.res, q = R.quests.find(x => x.w === wk.w);
+  const wxp = R.rows.filter(x => x.e.d >= wk.mo && x.e.d <= C.ds(C.dn(wk.mo) + 6)).reduce((s, x) => s + x.ev.xp, 0);
+  if (!q) return '';
+  const bar = (a, b) => `<div class="mbar"><i style="width:${b ? Math.round(a / b * 100) : 100}%"></i></div>`;
+  return `<div class="kick"><span>Wochen-Quest · Woche ${wk.w}</span><span class="nw" style="color:var(--hot);font-weight:700">+100 XP${q.kr ? ' (+50 perfekt)' : ''}</span></div>
+  <h2>${q.complete ? (q.perfect ? 'Perfekte Woche!' : 'Quest geschafft!') : 'Alle Läufe dieser Woche'}</h2>
+  <div class="qline"><span>Läufe</span>${bar(q.runsDone, q.runs)}<b class="nw">${q.runsDone} / ${q.runs}</b></div>
+  ${q.kr ? `<div class="qline"><span>Kraft</span>${bar(q.krDone, q.kr)}<b class="nw">${q.krDone} / ${q.kr}</b></div>` : ''}
+  <div class="qline"><span>Kilometer</span>${bar(Math.min(q.kmIst, q.km), q.km)}<b class="nw">${kmf(q.kmIst)} / ${kmf(q.km)}</b></div>
+  ${(() => { const pv = R.st.weeks[wk.w - 1] && R.st.weeks[wk.w - 1].review; return pv ? `<p class="note" style="margin-top:12px">Auswertung Woche ${pv.w}: <b>${esc(pv.label)}</b> (${pv.runsDone}/${pv.runs} Läufe)${pv.delta ? ' · Plan ' + (pv.delta > 0 ? 'zieht' : 'lockert') + ' ab Woche ' + (pv.w + 2) + (pv.delta > 0 ? ' an' : '') : ''}. <a href="#plan">Zum Plan</a></p>` : ''; })()}
+  <div class="streak"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 2c2 8 13 12 13 24a13 13 0 0 1-26 0c0-7 4-10 6-15 1 5 3 7 5 8-1-6 0-12 2-17z" fill="var(--hot)"/><path d="M17 22c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3 0-5 0-7z" fill="#ffd2c4"/></svg>
+  <div><b>${R.streak}</b> <span>Einheiten in Folge</span><div class="note" style="margin:0">Bestwert ${R.bestStreak} · Wochen-Serie ${R.wkStreak} · diese Woche ${de(wxp)} XP</div></div></div>`;
+}
+function itemHTML(x) {
+  const e = x.e, r = x.r;
+  return `<button class="item" data-act="open" data-id="${esc(e.id)}">${stamp(x.ev.rank, 1)}<div><div class="nm">${esc(unitName(e, r))}${x.ev.provisional ? '<span class="tag warn">bewerten</span>' : ''}${e.source && e.source !== 'manual' ? '<span class="tag">Garmin</span>' : ''}${x.mm && x.mm.treue === 'verschoben' ? '<span class="tag">verschoben</span>' : ''}</div><div class="st">${esc(dS(e.d))} · ${esc(statLine(e))}</div></div><div class="xpv">+${x.ev.xp}</div></button>`;
+}
+
+/* ---------- Ansicht: Plan ---------- */
+function vPlan() {
+  const R = S.res, cw = weekOf(R.today);
+  const kmPlan = C.PLAN.reduce((a, r) => a + (r.km || 0), 0);
+  let h = `<div class="wrap"><div class="vhead"><h1>42 Wochen, ${de(kmPlan)} Kilometer bis Berlin</h1><p>Dein Plan aus der Excel, der mit dir mitwächst. Tipp auf eine Einheit, um sie einzutragen. Verpasste Einheiten nicht nachholen, einfach weitermachen.</p></div>
+  ${adaptHTML(cw.w)}
+  <div class="card sec"><div class="chh"><h2>Wochenkilometer</h2><div class="legend"><span><i class="lg" style="background:var(--soft);outline:1px solid var(--line)"></i>Plan</span><span><i class="lg" style="background:var(--blue)"></i>Gelaufen</span></div></div><div class="fig"><svg id="kmchart" role="img" aria-label="Geplante und gelaufene Kilometer je Woche"></svg></div></div>`;
+  for (const q of R.quests) {
+    const W = WEEKS.find(w => w.w === q.w) || {}, us = C.PLAN.filter(r => r.w === q.w);
+    const Wk = R.st.weeks[q.w], ck = Wk ? C.ctxAt(C.ds(Wk.mon), R.st) : null;
+    const badge = (Wk && Wk.delta > 0 ? '<span class="tag ok">angezogen</span>' : Wk && Wk.delta < 0 ? '<span class="tag warn">gelockert</span>' : '') + (Wk && Wk.bonus ? '<span class="tag ok">+1 km</span>' : '');
+    const qb = q.complete ? `<span class="qb ok">Quest ✓ +${q.xp}</span>` : q.over ? `<span class="qb muted">${q.runsDone}/${q.runs} Läufe</span>` : `<span class="qb">${q.runsDone}/${q.runs} Läufe</span>`;
+    h += `<details class="wk" ${q.w === cw.w ? 'open' : ''} id="wk-${q.w}"><summary><span class="wn">${q.w}</span><span class="wt">${esc(W.key && W.key !== '–' ? W.key : 'Woche ' + q.w)} ${badge}<small>ab ${dD(W.mo || us[0].d)} · ${esc(W.ph || us[0].ph)} · ${kmf(q.km)} km${ck ? ' · locker ' + fmt(ck.Z.Locker.f) + '–' + fmt(ck.Z.Locker.s) : ''}</small></span>${qb}</summary>${us.map(unitRow).join('')}${W.hint ? `<p class="hint">${esc(W.hint)}</p>` : ''}</details>`;
+  }
+  $('#v-plan').innerHTML = h + '</div>';
+}
+function adaptHTML(cw) {
+  const R = S.res, st = R.st, mid = z => (z.f + z.s) / 2, W0 = st.weeks[cw];
+  const rows = [];
+  for (let w = cw; w <= Math.min(42, cw + 7); w++) {
+    const W = st.weeks[w]; if (!W) continue;
+    const c = C.ctxAt(C.ds(W.mon), st), pw = st.weeks[w - 1], cp = pw ? C.ctxAt(C.ds(pw.mon), st) : null;
+    const d = cp ? Math.round(mid(c.Z.Schwelle) - mid(cp.Z.Schwelle)) : 0;
+    const why = [];
+    if (W.steps > 0) why.push('Steigerung');
+    if (W.delta > 0) why.push('angezogen'); if (W.delta < 0) why.push('gelockert');
+    if (W.calib) why.push('locker nach Puls');
+    if (W.bonus) why.push('+1 km');
+    rows.push(`<tr${w === cw ? ' class="curw"' : ''}><td class="nw"><b>${w}</b> · ${dD(C.ds(W.mon))}</td><td>${w === cw ? 'läuft' : w === cw + 1 ? 'steht fest' : 'passt sich an'}</td><td class="n">${fmt(c.Z.Locker.f)}–${fmt(c.Z.Locker.s)}</td><td class="n">${fmt(mid(c.Z.Schwelle))}</td><td class="n">${fmt(mid(c.Z.MRT))}</td><td class="n">${fmt(mid(c.Z.Intervall))}</td><td class="n">${d < 0 ? '−' + Math.abs(d) + ' s' : d > 0 ? '+' + d + ' s' : '±0'}</td><td class="muted">${why.join(' · ') || 'wie Excel'}</td></tr>`);
+  }
+  const revs = C.WIDX.map(w => st.weeks[w] && st.weeks[w].review).filter(Boolean).slice(-4).reverse();
+  const W = W0 || st.weeks[0], Vg = W.Vg;
+  return `<div class="card"><div class="chh"><h2>Dein Plan wächst mit</h2><span class="muted">Plan-VDOT diese Woche ${de(W.V, 1)}, Ziel-Niveau ${de(Vg, 1)}</span></div>
+  <div class="g3" style="margin-top:4px">
+  <p style="margin:0"><b>Wöchentliche Steigerung.</b> Woche 0 bis 4 bleiben wie in der Excel. Ab Woche 5 (04.01.) rechnet der Plan jede Woche mit etwas mehr Form, bis zur Generalprobe am 15.08. auf das Niveau für ${fmt(W.goal)}. Alle Tempi werden dadurch Woche für Woche ein paar Sekunden schneller.</p>
+  <p style="margin:0"><b>Form zählt.</b> Jeden Montag wird die Vorwoche ausgewertet. Lockere Läufe mit niedrigem Puls bei flottem Tempo und getroffene Tempoeinheiten ziehen den Plan an, zu hoher Puls oder verfehlte Einheiten lockern ihn. Starke Wochen bringen +1 km Bonus.</p>
+  <p style="margin:0"><b>Die nächste Woche steht fest.</b> Anpassungen greifen immer erst ab der übernächsten Woche, damit du planen kannst. Locker-Tempo richtet sich nach deinem Puls (unter ${W0 ? C.ctxAt(C.ds(W0.mon), st).Z.Locker.hr[1] : 150}). Nach jedem Test wird neu kalibriert.</p></div>
+  <div class="scroll sec" style="margin-top:16px"><table><thead><tr><th>Woche</th><th>Status</th><th class="n">Locker /km</th><th class="n">Schwelle</th><th class="n">MRT</th><th class="n">Intervall</th><th class="n">Schwelle ggü. Vorwoche</th><th>Warum</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+  <h3 style="margin-top:18px;font-size:21px">Wochen-Auswertungen</h3>${revs.length ? `<div class="scroll"><table><tbody>${revs.map(r => `<tr><td class="nw">Woche ${r.w}</td><td class="nw">${r.runsDone}/${r.runs} Läufe</td><td><b>${esc(r.label)}</b></td><td class="muted">${r.delta ? (r.delta > 0 ? 'Plan zieht an' : 'Plan lockert') + ' ab Woche ' + (r.w + 2) : 'keine Änderung'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Die erste Auswertung kommt am Montag, 07.12., für Woche 0.</p>'}</div>`;
+}
+function unitRow(r) {
+  const R = S.res, dn = R.done.get(r.key), t = R.today;
+  const st = dn ? `${stamp(dn.ev.rank, 1)}<b style="color:var(--hot)">+${dn.ev.xp}</b>` : r.d < t ? '<span class="muted">verpasst</span>' : `<span class="muted">bis ${maxXP(r)} XP</span>`;
+  const tg = C.target(r, C.ctxAt(r.d, R.st));
+  return `<button class="urow ${r.d === t ? 'cur' : ''}" data-act="unit" data-key="${esc(r.key)}"><span class="ud">${esc(dS(r.d))}</span><span><span class="un">${esc(r.u)}${R.st.adj[r.key] != null ? '<span class="tag ok">+1 km Bonus</span>' : ''}</span><span class="ux">${tg ? esc(tg.pace + ' · HF ' + tg.hr) + '<br>' : ''}${esc(r.det)}</span></span><span class="us">${st}</span></button>`;
+}
+
+/* ---------- Ansicht: Läufe ---------- */
+function vLog() {
+  const R = S.res, runs = R.rows.filter(x => x.e.kind === 'run');
+  const avgQ = runs.length ? runs.reduce((a, x) => a + x.ev.q, 0) / runs.length : null;
+  const f = S.filter, list = [...R.rows].filter(x => !x.ev.dup && (f === 'all' || x.e.kind === f || (f === 'todo' && x.ev.provisional))).sort((a, b) => a.e.d < b.e.d ? 1 : a.e.d > b.e.d ? -1 : (b.e.t || 0) - (a.e.t || 0));
+  let h = `<div class="wrap"><div class="vhead"><div class="row2"><h1>Deine Einheiten</h1><button class="btn hot" data-act="new">Eintragen</button></div><p>Jede Einheit bekommt XP und einen Rang von S bis D. Tipp auf einen Eintrag, um die Bewertung im Detail zu sehen.</p></div>
+  <div class="stats"><div class="stat"><b>${runs.length}</b><span>Läufe</span></div><div class="stat"><b>${kmf(R.totalKm)} km</b><span>gesamt</span></div><div class="stat"><b>${avgQ == null ? '–' : C.rankOf(avgQ) + ' · ' + Math.round(avgQ)}</b><span>Ø Rang und Güte</span></div><div class="stat"><b>${de(R.total)}</b><span>XP gesamt (${de(R.entryXP)} Einheiten, ${de(R.questXP)} Quests, ${de(R.achXP)} Erfolge)</span></div></div>
+  <div class="filters" role="group" aria-label="Filter">${[['all', 'Alle'], ['run', 'Läufe'], ['kraft', 'Kraft'], ['mobility', 'Mobility'], ['todo', 'Zu bewerten']].map(([k, l]) => `<button class="fbtn" data-act="filter" data-f="${k}" aria-pressed="${f === k}">${l}</button>`).join('')}</div><div class="list">`;
+  if (!list.length) h += `<div class="empty">Hier ist noch nichts. Trag deinen ersten Lauf ein oder importiere deine Garmin-Daten.</div>`;
+  for (const x of list) {
+    h += itemHTML(x);
+    if (S.open === x.e.id) h += `<div class="exp"><div class="row2"><div><b>${esc(unitName(x.e, x.r))}</b><div class="muted">${esc(dL(x.e.d))}${x.r && x.r.d !== x.e.d ? ' · geplant für ' + esc(dS(x.r.d)) : ''}${x.e.notes ? ' · ' + esc(x.e.notes) : ''}</div></div><div class="acts" style="margin:0"><button class="btn sm" data-act="edit" data-id="${esc(x.e.id)}">Bearbeiten</button></div></div>${partsHTML(x.ev)}<p class="formula">${formula(x.ev)}</p></div>`;
+  }
+  $('#v-log').innerHTML = h + '</div></div>';
+}
+
+/* ---------- Ansicht: Ziel ---------- */
+const ZTXT = { REKOM: 'Ganz locker nach harten Tagen. Darf sich zu langsam anfühlen.', Locker: 'Unterhaltungstempo, ca. 80 % deiner Kilometer. Nach Herzfrequenz steuern, das Tempo ist nur ein Richtwert.', MRT: 'Kontrolliert, „angenehm anstrengend“. Solange dein letzter Test langsamer ist, rechnet der Plan mit dem Tempo, das du aktuell schaffst.', HM: 'Zügig, etwa dein aktuelles Halbmarathon-Renntempo.', Schwelle: '„Komfortabel hart“, nur kurze Sätze möglich. Hebt deine Dauerleistungsgrenze.', '10K': 'Hart, aber gleichmäßig.', Intervall: 'Hart. Letzte Wiederholung so schnell wie die erste. Nach Tempo laufen, die HF hinkt hinterher.' };
+const ZNAME = { REKOM: 'Regeneration', Locker: 'Locker & Lang (GA1)', MRT: 'Marathonrenntempo', HM: 'Halbmarathontempo', Schwelle: 'Schwelle', '10K': '10-km-Tempo', Intervall: 'Intervalle (VO2max)' };
+function vZiel() {
+  const R = S.res, c = R.ctx, cs = C.checkState(R), req = C.reqTimes(c.goal);
+  let h = `<div class="wrap"><div class="vhead"><h1>Ziel ${fmt(c.goal)}: ${c.pred > c.goal ? 'noch ' + fmt(c.pred - c.goal) + ' entfernt' : 'auf Kurs'}</h1><p>Die Prognose kommt nur aus Tests und Wettkämpfen. Das Ziel kannst du nur beim Ziel-Check ändern, etwa alle 5 bis 6 Wochen, damit du dranbleibst statt ständig nachzujustieren.</p></div>
+  <div class="g2" style="margin-top:6px"><div class="card">${goalHTML(true)}</div><div class="card">${checkHTML(cs)}</div></div>
+  <div class="card sec"><div class="chh"><h2>Prognose, Soll und Ziel</h2><div class="legend"><span><i class="lg" style="background:var(--blue)"></i>Prognose aus Tests</span><span><i class="lg" style="background:var(--mute)"></i>Soll-Verlauf</span><span><i class="lg" style="background:var(--hot)"></i>Zielzeit</span></div></div><div class="fig" style="min-height:260px"><svg id="progchart" role="img" aria-label="Marathonprognose über die Zeit"></svg></div></div>
+  <div class="g3"><div class="card"><h2>Was ${fmt(c.goal)} verlangt</h2><div class="scroll"><table><thead><tr><th>Distanz</th><th class="n">Jetzt</th><th class="n">Für das Ziel</th><th class="n">Lücke</th></tr></thead><tbody>
+  ${[['5 km', 5, req.k5], ['10 km', 10, req.k10], ['Halbmarathon', 21.0975, req.hm], ['Marathon', 42.195, c.goal]].map(([n, k, g]) => { const now = C.predict(c.Vt, k); return `<tr><td>${n}</td><td class="n">${fmt(now)}</td><td class="n">${fmt(g)}</td><td class="n">${now > g ? '+' + fmt(now - g) : '✓'}</td></tr>`; }).join('')}</tbody></table></div><p class="note">VDOT aus deinem letzten Test ${de(c.Vt, 1)}, für das Ziel nötig ${de(req.V, 1)}. Der Plan rechnet diese Woche mit ${de(c.V, 1)}.</p></div>
+  <div class="card"><h2>Checkpunkte aus deinem Plan</h2><div class="scroll"><table><tbody>
+  ${[['12.01.', '5-km-Test', 'kalibriert alle Tempobereiche', 5, null], ['04.04.', 'Halbmarathon', 'unter 1:46 h = auf Kurs für 3:30', 21.0975, 6360], ['05.06.', '10-km-Test', 'unter 46 min = auf Kurs', 10, 2760], ['15.08.', 'Generalprobe', '28 km mit 18 km MRT, 4:59 /km soll sich kontrolliert anfühlen', null, null]].map(([d, n, w, k, lim]) => { const t = k ? R.tests.filter(x => x !== C.T0 && Math.abs(x.km - k) < .2).pop() : null; return `<tr><td class="nw">${d}</td><td><b>${n}</b><br><span class="muted">${w}</span></td><td class="n">${t ? fmt(t.sec) + (lim ? (t.sec < lim ? ' ✓' : ' ✗') : '') : '–'}</td></tr>`; }).join('')}</tbody></table></div></div></div>
+  <div class="card sec"><h2>Deine Tempo- und Pulsbereiche</h2><p class="note">Stand dieser Woche: Plan-VDOT ${de(c.V, 1)} (letzter Test ${de(c.Vt, 1)}, dazu Steigerung und Form) und deine Laktatschwelle ${c.L} bpm. ${c.week && c.week.calib ? 'Das Locker-Tempo kommt aus deinem Puls in den letzten Wochen.' : 'Das Locker-Tempo wird angepasst, sobald genug Läufe mit Puls da sind.'} Die Tempi ändern sich jede Woche, siehe <a href="#plan">Plan</a>.</p><div class="scroll"><table><thead><tr><th>Bereich</th><th class="n">Tempo /km</th><th class="n">Herzfrequenz</th><th>Wofür & Gefühl</th></tr></thead><tbody>
+  ${['REKOM', 'Locker', 'MRT', 'HM', 'Schwelle', '10K', 'Intervall'].map(k => { const z = c.Z[k]; return `<tr><td><b>${ZNAME[k]}</b></td><td class="n">${fmt(z.f)}–${fmt(z.s)}</td><td class="n">${z.hr[0] == null ? 'unter ' + z.hr[1] : z.hr[1] == null ? 'über ' + z.hr[0] : z.hr[0] + '–' + z.hr[1]}</td><td>${ZTXT[k]}</td></tr>`; }).join('')}</tbody></table></div></div>
+  <div class="g3"><div class="card"><h2>Tests & Wettkämpfe</h2><div class="scroll"><table><tbody>${R.tests.map(t => `<tr><td class="nw">${dD(t.d)}</td><td>${esc(t.label || kmf(t.km) + ' km')}</td><td class="n">${kmf(t.km)} km · ${fmt(t.sec)}</td><td class="n">→ ${fmt(C.predict(C.vdot(t.km, t.sec), 42.195))}</td></tr>`).join('')}</tbody></table></div><p class="note">Weitere Tests (z. B. ein parkrun) kannst du unter <a href="#garmin">Garmin → Einstellungen</a> eintragen.</p></div>
+  <div class="card"><h2>Ziel-Verlauf</h2>${(S.cfg.goalLog || []).length ? `<div class="scroll"><table><tbody>${S.cfg.goalLog.map(g => `<tr><td class="nw">${dD(g.d)}</td><td class="n">${fmt(g.from)} → <b>${fmt(g.to)}</b></td><td class="muted">${esc(g.why || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Seit dem Start unverändert: 3:30:00.</p>'}<p class="note">Erledigte Ziel-Checks: ${(S.cfg.checksDone || []).length} von ${C.CHECKS.length}.</p></div></div></div>`;
+  $('#v-ziel').innerHTML = h;
+}
+function checkHTML(cs) {
+  const R = S.res;
+  if (cs.due) {
+    const r = cs.rec;
+    return `<div class="kick"><span>Ziel-Check · ${esc(cs.due[1])}</span><span>${dD(cs.due[0])}</span></div><h2>Zeit für deinen Ziel-Check</h2>
+    <div class="scroll"><table><tbody><tr><td>Aktuelle Prognose</td><td class="n"><b>${fmt(r.P)}</b></td></tr><tr><td>Soll-Verlauf heute</td><td class="n">${fmt(r.S)}</td></tr><tr><td>Abweichung</td><td class="n">${r.diff > 0 ? '+' : '−'}${fmt(Math.abs(r.diff))}</td></tr><tr><td>Jetziges Ziel</td><td class="n">${fmt(r.G)}</td></tr></tbody></table></div>
+    <p style="font-weight:600">${esc(r.why)}</p>
+    <div class="acts">${r.to !== r.G ? `<button class="btn hot" data-act="check" data-acc="1">Neues Ziel ${fmt(r.to)} übernehmen</button>` : ''}<button class="btn ${r.to === r.G ? 'hot' : 'ghost'}" data-act="check" data-acc="0">Ziel ${fmt(r.G)} ${r.to === r.G ? 'bestätigen' : 'behalten'}</button></div>
+    ${/Test|Halbmarathon/.test(cs.due[1]) && R.ctx.test.d < cs.due[0] ? '<p class="note">Tipp: Trag zuerst deinen Test ein, dann wird die Prognose aktuell.</p>' : ''}`;
+  }
+  const n = cs.next;
+  return `<div class="lock"><svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true"><rect x="4" y="20" width="32" height="24" rx="5" fill="var(--soft)" stroke="var(--line)"/><path d="M11 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="var(--mute)" stroke-width="4"/><circle cx="20" cy="31" r="3.5" fill="var(--mute)"/></svg><div><div class="kick"><span>Ziel-Check</span></div><h2>${n ? 'Gesperrt bis ' + dD(n[0]) : 'Alle Checks erledigt'}</h2>
+  <p>${n ? `Nächster Check: <b>${esc(n[1])}</b> in ${C.dn(n[0]) - C.dn(R.today)} Tagen. Bis dahin zählt nur der Plan.` : 'Jetzt gilt das Ziel bis Berlin.'}</p>
+  <p class="note">So wird entschieden: Liegt deine Prognose mehr als 3 Minuten vor dem Soll-Verlauf, schlägt die App ein schnelleres Ziel vor. Liegt sie 6 Minuten oder mehr dahinter, 5 bis 10 Minuten mehr Puffer. Dazwischen bleibt das Ziel.</p>
+  <p class="note">Termine: ${C.CHECKS.map(([d, l]) => `${dD(d)} ${esc(l)}${(S.cfg.checksDone || []).includes(d) ? ' ✓' : ''}`).join(' · ')}</p></div></div>`;
+}
+
+/* ---------- Ansicht: Erfolge ---------- */
+const MARKS = { 1: 'Start', 2: 'Siegessäule', 7: 'Moabit', 11: 'Mitte', 14: 'Friedrichshain', 17: 'Kreuzberg', 21: 'Neukölln', 27: 'Schöneberg', 30: 'Steglitz', 34: 'Wilmersdorf', 36: 'Ku’damm', 39: 'Potsdamer Platz', 41: 'Gendarmenmarkt', 42: 'Brandenburger Tor' };
+function vErfolge() {
+  const R = S.res, L = R.level.L, done = R.A.filter(a => a.done).length;
+  let h = `<div class="wrap"><div class="vhead"><h1>Level ${L}: ${esc(R.level.title)}</h1><p>42 Level, ein Kilometer pro Level. Mit Level 42 stehst du am Brandenburger Tor. ${de(R.total)} XP gesammelt, ${done} von ${R.A.length} Erfolgen freigeschaltet.</p></div>
+  <div class="card"><h2>Erfolge</h2><div class="badges">${R.A.map(a => `<div class="badge ${a.done ? '' : 'off'}">${medal(a)}<div><b>${esc(a.name)}</b><span>${esc(a.desc)} · +${a.xp} XP</span>${a.done ? '' : `<div class="mbar" style="margin-top:6px"><i style="width:${Math.round(clamp(a.cur / a.goal, 0, 1) * 100)}%"></i></div><span>${a.goal > 1 ? kmf(Math.min(a.cur, a.goal)) + ' / ' + kmf(a.goal) : 'offen'}</span>`}</div></div>`).join('')}</div></div>
+  <div class="card sec"><h2>Die 42 Level</h2><div class="ladder">${Array.from({ length: 42 }, (_, i) => i + 1).map(l => `<div class="lv ${l <= L ? 'got' : ''} ${l === L ? 'now' : ''}"><b>${l}</b> <span>${esc(C.titleOf(l))}</span><span>${de(C.lvlXP(l))} XP${MARKS[l] ? ' · ' + MARKS[l] : ''}</span></div>`).join('')}</div></div>
+  <div class="card sec"><h2>So entstehen deine XP</h2><div class="g3" style="margin-top:6px">
+  <div><h3>Pro Lauf</h3><p>Geplante km (max. 115 %) × 10 × Typfaktor: locker 1,0, lang 1,2, Tempoabschnitte 1,35, Qualität 1,5, Test 2,0, Rennen 3,0. Das mal Gütefaktor 0,3 bis 1,2 aus deiner Bewertung, plus 15 XP Plan-Treue am geplanten Tag (8 XP, wenn verschoben).</p></div>
+  <div><h3>Güte & Rang</h3><p>Lockere Läufe: Umfang 35 %, Puls unter der Grenze 35 %, Tempo 15 % (zählt nur, wenn der Puls über der Grenze liegt), Gefühl 15 %. Qualität: Kernabschnitte 45 %, Umfang 25 %, Gleichmäßigkeit 15 %, Gefühl 15 %. Tests: vor allem das Ergebnis gegen die Prognose. Rang S ab 92, A ab 80, B ab 65, C ab 50.</p></div>
+  <div><h3>Extras</h3><p>Kraft 30 bis 60 XP (×1,2 bei sauberer Ausführung), Mobility 15 XP pro Tag, Wochen-Quest 100 XP (+50 mit allen Krafteinheiten), Erfolge bis 2.000 XP.</p></div></div></div></div>`;
+  $('#v-erfolge').innerHTML = h;
+}
+function medal(a) { const on = a.done; return `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="${on ? 'var(--hot)' : 'var(--soft)'}" stroke="${on ? 'var(--hot)' : 'var(--line)'}" stroke-width="2"/><circle cx="22" cy="22" r="13" fill="none" stroke="${on ? '#fff' : 'var(--line)'}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="22" y="27" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="15" fill="${on ? '#fff' : 'var(--mute)'}">${a.xp >= 1000 ? de(a.xp / 1000) + 'k' : a.xp}</text></svg>`; }
+
+/* ---------- Ansicht: Übungen ---------- */
+function vUebungen() {
+  const card = n => { const x = EX[n]; return `<div class="excard"><h3>${esc(n)}</h3><span class="dose">${esc(x[0])}</span><p>${esc(x[1])}</p><div><a class="vid" href="${esc(yt(x[2]))}" target="_blank" rel="noopener">Video-Anleitung ansehen</a></div></div>`; };
+  $('#v-uebungen').innerHTML = `<div class="wrap"><div class="vhead"><h1>Übungen mit Video-Anleitung</h1><p>Mobility nach den Läufen, Aufwärmen vor Tempoeinheiten und alle Kraftübungen aus deinem Plan. Jeder Link öffnet eine YouTube-Suche mit Anleitungsvideos zur Übung.</p></div>
+  <div class="sec"><h2>Mobility nach dem Lauf · 10 min · +15 XP</h2><div class="g3">${MOB.map(card).join('')}</div></div>
+  <div class="sec"><h2>Aufwärmen vor Tempo, Test und Rennen</h2><div class="g3">${WARM.map(card).join('')}</div></div>
+  <div class="sec"><h2>Kraft & Stabi</h2><div class="g3">${KR.map(card).join('')}</div></div></div>`;
+}
+
+/* ---------- Ansicht: Garmin & Einstellungen ---------- */
+function vGarmin() {
+  const n = S.local && S.local.entries ? S.local.entries.length : 0;
+  $('#v-garmin').innerHTML = `<div class="wrap"><div class="vhead"><h1>Garmin-Daten holen</h1><p>Zwei kostenlose Wege, ohne Abo und ohne Drittanbieter. Doppelte Aktivitäten werden erkannt und übersprungen.</p></div>
+  <div class="g3" style="margin-top:6px"><div class="card"><h2>1 · CSV aus Garmin Connect</h2><ol class="steps"><li>Öffne <a href="https://connect.garmin.com/modern/activities" target="_blank" rel="noopener">Garmin Connect → Aktivitäten</a> im Browser am Rechner.</li><li>Scroll so weit, dass alle neuen Läufe geladen sind.</li><li>Oben rechts auf <b>„CSV exportieren“</b> klicken.</li><li>Die Datei hier ablegen oder auswählen.</li></ol>
+  <div class="drop" id="drop"><p style="margin:0 0 10px">CSV-Datei hierher ziehen</p><label class="btn" for="csv">Datei auswählen</label><input type="file" id="csv" accept=".csv,text/csv" hidden></div><div class="msg" id="csvmsg" role="status">${S.csvMsg || ''}</div>
+  <p class="note">Übernommen werden Läufe, Laufband, Krafttraining und Yoga ab dem 30.11.2026 mit Datum, Distanz, Zeit und Ø Herzfrequenz. Gefühl und Tempoabschnitte ergänzt du danach mit einem Tipp.</p></div>
+  ${S.mode === 'supa' ? `<div class="card"><h2>2 · Automatisch über Claude</h2><p>Jeden Abend um 20:36 Uhr öffnet Claude auf deinem Mac Garmin Connect im Browser der Claude-App, liest deine neuen Aktivitäten samt Gefühl von der Uhr aus und trägt sie hier ein. Dein Mac muss dafür an sein und die Claude-App offen.</p><p>Sofort geht es über die Sync-Fernbedienung in Claude: ein Tipp, nach 1 bis 3 Minuten sind die Läufe hier.</p><div class="acts"><a class="btn hot" href="${esc(REMOTE)}" target="_blank" rel="noopener">Sync-Fernbedienung öffnen</a><button class="btn ghost" data-act="reload">Daten neu laden</button></div><p class="msg">${esc(syncText().t)}</p>` : `<div class="card"><h2>2 · Automatisch per Knopf</h2><p>Der Knopf <b>„Garmin-Sync“</b> oben rechts startet sofort den Abgleich auf deinem Mac: Claude öffnet Garmin Connect im Browser der Claude-App, liest deine neuen Aktivitäten samt Gefühl von der Uhr aus und trägt sie hier ein. Nach etwa 1 bis 3 Minuten erscheinen sie von selbst.</p><div class="acts"><button class="btn hot" data-act="sync">Jetzt synchronisieren</button></div><p class="msg" id="syncmsg">${esc(syncText().t)}</p><p>Zusätzlich läuft der Abgleich jeden Abend um 20:36 Uhr. Dein Mac muss dafür an sein und die Claude-App offen.</p>`}<p class="note">Dein Passwort tippst nur du selbst ein, Claude sieht es nicht.</p>
+  <p class="note">Letzter Import: ${S.cfg.lastImport ? esc(S.cfg.lastImport) : 'noch keiner'}</p></div></div>
+  <div class="card sec"><h2>Einstellungen</h2><div class="g3" style="margin-top:0">
+  <div><h3>Test oder Wettkampf nachtragen</h3><div class="frow"><div class="field"><label for="t-d">Datum</label><input class="inp" type="date" id="t-d" value="${S.res.today}"></div><div class="field"><label for="t-k">Distanz</label><select class="inp" id="t-k"><option value="5">5 km</option><option value="10">10 km</option><option value="21.0975">Halbmarathon</option><option value="42.195">Marathon</option></select></div><div class="field"><label for="t-s">Zeit</label><input class="inp" id="t-s" placeholder="23:40" inputmode="numeric"></div></div><div class="acts"><button class="btn" data-act="addtest">Test speichern</button></div>
+  ${(S.cfg.manualTests || []).length ? `<div class="scroll" style="margin-top:10px"><table><tbody>${S.cfg.manualTests.map((t, i) => `<tr><td>${dD(t.d)}</td><td class="n">${kmf(t.km)} km · ${fmt(t.sec)}</td><td class="n"><button class="btn ghost sm" data-act="deltest" data-i="${i}">Löschen</button></td></tr>`).join('')}</tbody></table></div>` : ''}</div>
+  <div><h3>Laktatschwellen-Puls</h3><p class="note">Aus Garmin Connect. Daraus kommen alle Pulsbereiche.</p><div class="frow"><div class="field"><label for="lthr">bpm</label><input class="inp" type="number" id="lthr" value="${S.cfg.lthr || 175}" min="120" max="210"></div></div><div class="acts"><button class="btn" data-act="lthr">Übernehmen</button></div></div>
+  <div><h3>Daten sichern</h3><p class="note">Gespeichert: ${S.mode === 'supa' ? 'in deiner eigenen Datenbank, auf allen Geräten gleich (' + esc(sbUser ? sbUser.email : '') + ').' : S.mode === 'db' ? 'in deinem Claude-Konto, auf allen Geräten gleich.' : 'nur in diesem Browser.'}</p>${S.mode === 'supa' ? '<div class="acts"><button class="btn ghost" data-act="logout">Abmelden</button></div>' : ''}<div class="acts"><button class="btn ghost" data-act="export">Daten kopieren</button><button class="btn ghost" data-act="import">Daten einfügen</button>${S.mode === 'db' && n ? `<button class="btn" data-act="migrate">${n} lokale Einträge übernehmen</button>` : ''}</div><textarea class="inp" id="io" hidden aria-label="Daten als JSON"></textarea><div class="acts" id="ioacts" hidden><button class="btn" data-act="doimport">Importieren</button></div><div class="msg" id="iomsg"></div></div>
+  </div></div></div>`;
+  const dz = $('#drop'), fi = $('#csv');
+  fi.addEventListener('change', () => fi.files[0] && readCSV(fi.files[0]));
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('on'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('on'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('on'); const f = e.dataTransfer.files[0]; if (f) readCSV(f); });
+}
+
+/* Garmin-CSV einlesen */
+function parseCSV(txt) {
+  txt = txt.replace(/^﻿/, '');
+  const first = txt.split('\n')[0], sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { row.push(f); f = ''; } else if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else if (ch !== '\r') f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const ptime = s => { s = String(s || '').trim().replace(',', '.'); if (!s || s === '--') return null; const p = s.split(':').map(Number); if (p.some(isNaN)) return null; return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 60; };
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+function importCSV(text) {
+  const rows = parseCSV(text); if (rows.length < 2) throw new Error('Die Datei enthält keine Aktivitäten.');
+  const hd = rows[0].map(x => x.trim().toLowerCase()), german = hd.some(x => /aktivit|distanz|datum/.test(x));
+  const col = re => hd.findIndex(x => re.test(x));
+  const iT = col(/aktivitätstyp|activity type/), iD = col(/^datum$|^date$/), iK = col(/^distanz$|^distance$/), iS = col(/^zeit$|^time$/), iM = col(/zeit in bewegung|moving time/), iH = col(/^ø herzfrequenz$|^avg hr$|durchschnittliche herzfrequenz|^avg heart rate$/), iN = col(/^titel$|^title$/);
+  if (iD < 0 || iK < 0) throw new Error('Spalten „Datum“ und „Distanz“ nicht gefunden. Ist das der CSV-Export aus Garmin Connect → Aktivitäten?');
+  const num = s => { s = String(s || '').trim(); if (!s || s === '--') return null; const n = parseFloat(german ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')); return isFinite(n) ? n : null; };
+  const out = []; let skipped = 0;
+  for (const r of rows.slice(1)) {
+    const type = (r[iT] || '').trim();
+    const kind = /lauf|run|treadmill/i.test(type) && !/geh|walk|wander|hik/i.test(type) ? 'run' : /kraft|strength|cardio|hiit/i.test(type) ? 'kraft' : /yoga|pilates|mobil|dehn|stretch|atem|breath/i.test(type) ? 'mobility' : null;
+    let d = (r[iD] || '').trim(); const m = d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/); d = m ? m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : d.slice(0, 10);
+    if (!kind || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < '2026-11-30') { skipped++; continue; }
+    const sec = ptime(r[iS]) || ptime(r[iM]), km = num(r[iK]), hr = iH >= 0 ? num(r[iH]) : null;
+    const id = 'c' + hash(d + '|' + (r[iS] || '') + '|' + (r[iK] || '') + '|' + type);
+    if (S.entries.has(id)) { skipped++; continue; }
+    const e = { id, d, kind, source: 'garmin-csv', title: (r[iN] || '').trim().slice(0, 80), t: Date.now() + out.length };
+    if (kind === 'run') Object.assign(e, { km: km && km < 200 ? Math.round(km * 100) / 100 : null, sec, hr: hr ? Math.round(hr) : null });
+    if (kind === 'kraft') e.min = sec ? Math.round(sec / 60) : null;
+    out.push(e);
+  }
+  return { out, skipped };
+}
+function readCSV(file) {
+  const fr = new FileReader();
+  fr.onload = async () => {
+    const say = h => { S.csvMsg = h; const el = $('#csvmsg'); if (el) el.innerHTML = h; };
+    try {
+      const { out, skipped } = importCSV(String(fr.result));
+      if (out.length) { await putMany(out); putCfg({ lastImport: 'CSV am ' + dD(S.res.today) + ', ' + out.length + ' neue Aktivitäten' }); }
+      const xp = out.reduce((s, e) => s + ((rowOf(e.id) || {}).ev || { xp: 0 }).xp, 0);
+      say(out.length ? `<b>${out.length} neue Aktivitäten übernommen</b> (${skipped} übersprungen), zusammen <b style="color:var(--hot)">+${de(xp)} XP</b>. Unter <a href="#log">Läufe</a> kannst du Gefühl und Tempoabschnitte ergänzen.` : `Keine neuen Aktivitäten gefunden (${skipped} übersprungen oder schon vorhanden).`);
+      if (out.length) toast(`<b>+${de(xp)}</b><span>${out.length} Aktivitäten aus Garmin</span>`);
+    } catch (err) { say(esc(err.message || 'Die Datei konnte nicht gelesen werden.')); }
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- Eintragen-Formular ---------- */
+function openForm(o) {
+  o = o || {};
+  const ed = o.id ? S.entries.get(o.id) : null, m = ed ? S.res.match.get(ed.id) : null;
+  const f = ed ? Object.assign({}, ed) : { d: o.d || S.res.today, kind: o.kind || 'run', source: 'manual' };
+  f.sel = ed ? (ed.kind === 'mobility' ? 'mob' : m ? m.key : 'none:' + ed.kind) : o.planKey || (o.kind === 'mobility' ? 'mob' : '');
+  if (!ed && !f.sel) { const u = C.PLAN.find(r => r.d === f.d && !S.res.done.has(r.key)); f.sel = u ? u.key : 'none:run'; }
+  if (!ed && C.BYKEY[f.sel]) { const r = C.BYKEY[f.sel]; f.kind = r.t === 'Kraft' ? 'kraft' : 'run'; if (r.km) f.km = C.kmOf(r, S.res.st); }
+  S.form = { f, ed };
+  const p = $('#panel');
+  p.innerHTML = `<div class="row2"><h2 id="mh">${ed ? 'Eintrag bearbeiten' : 'Einheit eintragen'}</h2><button class="btn ghost sm" data-act="close" aria-label="Schließen">Schließen</button></div>
+  <div class="frow"><div class="field"><label for="f-d">Datum</label><input class="inp" type="date" id="f-d" value="${esc(f.d)}"></div><div class="field" style="grid-column:span 2"><label for="f-u">Einheit</label><select class="inp" id="f-u"></select></div></div>
+  <div id="f-run"><div class="frow"><div class="field"><label for="f-km">Distanz km</label><input class="inp" type="number" step="0.01" min="0" id="f-km" value="${f.km == null ? '' : esc(f.km)}" inputmode="decimal"></div><div class="field"><label for="f-t">Dauer</label><input class="inp" id="f-t" placeholder="0:31:20" value="${f.sec ? fmt(f.sec) : ''}"></div><div class="field"><label for="f-hr">Ø Puls</label><input class="inp" type="number" id="f-hr" min="60" max="220" value="${f.hr || ''}" inputmode="numeric"></div></div>
+  <div class="field"><label for="f-rpe">Gefühl: <span id="f-rpev">${f.rpe ? f.rpe + '/10' : 'nicht angegeben'}</span> <span class="muted" id="f-rpei"></span></label><input type="range" id="f-rpe" min="1" max="10" step="1" value="${f.rpe || 3}" data-set="${f.rpe ? 1 : 0}"></div>
+  <div class="field" id="w-core"><label>Kern- bzw. Tempoabschnitte getroffen?</label><div class="segs">${[['ja', 'Ja, alle'], ['teils', 'Teilweise'], ['nein', 'Nein']].map(([v, l]) => `<label><input type="radio" name="f-core" value="${v}" ${f.core === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+  <div class="field" id="w-even"><label>Gleichmäßig gelaufen (letzte Wdh. so schnell wie die erste)?</label><div class="segs">${[['1', 'Ja'], ['0', 'Nein']].map(([v, l]) => `<label><input type="radio" name="f-even" value="${v}" ${f.even === (v === '1') && f.even != null ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
+  <div class="field" id="w-test"><label for="f-ts">Testzeit <span id="f-tsk" class="muted"></span></label><input class="inp" id="f-ts" placeholder="23:40" value="${f.testSec ? fmt(f.testSec) : ''}"></div></div>
+  <div id="f-kr"><div class="field"><label>Alle Übungen sauber gemacht?</label><div class="segs">${[['1', 'Ja, komplett'], ['0', 'Teilweise']].map(([v, l]) => `<label><input type="radio" name="f-full" value="${v}" ${f.full === (v === '1') && f.full != null ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div><div class="field"><label for="f-min">Dauer in Minuten</label><input class="inp" type="number" id="f-min" value="${f.min || ''}" inputmode="numeric"></div></div>
+  <div class="field"><label for="f-n">Notiz</label><input class="inp" id="f-n" value="${esc(f.notes || '')}" maxlength="200"></div>
+  <div class="prev" id="f-prev" aria-live="polite"></div>
+  <div class="acts"><button class="btn hot" data-act="save">Speichern</button>${ed ? '<button class="btn ghost" data-act="del">Löschen</button>' : ''}</div>`;
+  fillUnits(); syncForm();
+  $('#modal').hidden = false; setTimeout(() => $('#f-u').focus(), 30);
+}
+function fillUnits() {
+  const f = S.form.f, n = C.dn($('#f-d').value || f.d);
+  const us = C.PLAN.filter(r => Math.abs(r.dn - n) <= 3);
+  const opts = us.map(r => `<option value="${esc(r.key)}">${esc(dS(r.d))} · ${esc(r.u)}${S.res.done.has(r.key) && (!S.form.ed || S.res.match.get(S.form.ed.id)?.key !== r.key) ? ' (schon erledigt)' : ''}</option>`).join('') + '<option value="none:run">Ungeplanter Lauf</option><option value="none:kraft">Kraft (ungeplant)</option><option value="mob">Mobility (10 min)</option>';
+  const u = $('#f-u'); u.innerHTML = opts;
+  if ([...u.options].some(o => o.value === f.sel)) u.value = f.sel; else { const t = us.find(r => r.d === $('#f-d').value); u.value = t ? t.key : 'none:run'; f.sel = u.value; }
+}
+function readForm() {
+  const F = S.form, f = F.f, sel = $('#f-u').value, r = C.BYKEY[sel] || null;
+  const kind = sel === 'mob' ? 'mobility' : r ? (r.t === 'Kraft' ? 'kraft' : 'run') : sel.split(':')[1];
+  const val = id => $(id).value.trim(), rad = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value;
+  const e = { id: F.ed ? F.ed.id : uid(), d: val('#f-d') || f.d, kind, planKey: r ? sel : 'none', source: f.source || 'manual', t: F.ed ? (F.ed.t || Date.now()) : Date.now() };
+  if (F.ed && F.ed.title) e.title = F.ed.title;
+  if (val('#f-n')) e.notes = val('#f-n');
+  if (kind === 'run') {
+    const km = parseFloat(val('#f-km').replace(',', '.')); if (isFinite(km)) e.km = km;
+    const sec = ptime(val('#f-t')); if (sec) e.sec = sec;
+    const hr = parseInt(val('#f-hr')); if (hr) e.hr = hr;
+    if ($('#f-rpe').dataset.set === '1') e.rpe = +$('#f-rpe').value;
+    const core = rad('f-core'); if (core) e.core = core;
+    const ev = rad('f-even'); if (ev != null) e.even = ev === '1';
+    const ts = ptime(val('#f-ts')); if (ts) e.testSec = ts;
+  }
+  if (kind === 'kraft') { const fu = rad('f-full'); if (fu != null) e.full = fu === '1'; const mi = parseInt(val('#f-min')); if (mi) e.min = mi; }
+  if (kind === 'mobility') delete e.planKey;
+  return { e, r };
+}
+function syncForm() {
+  const { e, r } = readForm(), g = e.kind === 'run' ? C.groupOf(r) : e.kind;
+  $('#f-run').hidden = e.kind !== 'run'; $('#f-kr').hidden = e.kind !== 'kraft';
+  $('#w-core').hidden = !['mixed', 'quality'].includes(g); $('#w-even').hidden = !['quality', 'test', 'race'].includes(g); $('#w-test').hidden = g !== 'test';
+  $('#f-tsk').textContent = g === 'test' ? '(nur die ' + kmf(C.testKmOf(r)) + ' km, ohne Ein- und Auslaufen)' : '';
+  $('#f-rpei').textContent = e.kind === 'run' ? '· ideal ' + C.RPEIDEAL[g === 'run' ? 'easy' : g] : '';
+  const treue = r ? (r.d === e.d ? 'exakt' : 'verschoben') : null;
+  const ev = C.evalEntry(e, r, treue, S.res.st);
+  $('#f-prev').innerHTML = `<div class="res" style="margin:0">${stamp(ev.rank)}<div><div class="xp" style="font:800 36px/1 'Barlow Condensed';color:var(--hot)">+${ev.xp} XP</div><div class="muted">${esc(GROUPNAME[ev.group] || '')}${r && e.kind !== 'mobility' ? ' · ' + (treue === 'exakt' ? 'am geplanten Tag' : 'verschoben') : ''}${ev.provisional ? ' · vorläufig' : ''}</div></div></div>${partsHTML(ev)}<p class="formula">${formula(ev)}</p>`;
+}
+function closeForm() { $('#modal').hidden = true; S.form = null; }
+async function saveForm() {
+  const { e } = readForm();
+  if (e.kind === 'run' && !(e.km > 0)) { $('#f-km').focus(); $('#f-prev').insertAdjacentHTML('afterbegin', '<p style="color:var(--hot);margin:0 0 8px;font-weight:600">Bitte die Distanz eintragen.</p>'); return; }
+  closeForm(); await putEntry(e);
+  const x = rowOf(e.id); if (x) toast(`${stamp(x.ev.rank, 1)}<b>+${x.ev.xp} XP</b><span>${esc(unitName(x.e, x.r))}</span>`);
+}
+
+/* ---------- Grafiken ---------- */
+function drawCourse() {
+  const s = $('#course'); if (!s || !S.res) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const lv = S.res.level, mob = W < 620, m = mob ? 18 : 30, top = 44, bot = H - 40;
+  const N = 200, pts = [];
+  for (let i = 0; i <= N; i++) { const u = i / N; pts.push([m + u * (W - 2 * m), (top + bot) / 2 - (bot - top) / 2 * Math.cos(u * Math.PI * 3) * 0.86]); }
+  const cum = [0]; for (let i = 1; i <= N; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const at = f => { const tg = clamp(f, 0, 1) * cum[N]; let i = 1; while (i < N && cum[i] < tg) i++; const a = pts[i - 1], b = pts[i], k = (tg - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i]; };
+  const path = arr => 'M' + arr.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L');
+  const posKm = lv.L >= 42 ? 42.195 : (lv.L - 1 + lv.pct) / 41 * 42.195, f = posKm / 42.195, me = at(f);
+  const donePts = pts.slice(0, me[2]).concat([[me[0], me[1]]]);
+  let g = `<path d="${path(pts)}" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+  g += `<path d="${path(pts)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5" stroke-dasharray="6 9"/>`;
+  g += `<path d="${path(donePts)}" fill="none" stroke="#3f7bff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  for (let k = 1; k < 42; k++) { const p = at(k / 42.195), big = k % 5 === 0; g += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${big ? 3.4 : 1.8}" fill="${k <= posKm ? '#cfe0ff' : 'rgba(255,255,255,.45)'}"/>`; }
+  const marks = mob ? [[0, 'Start'], [17, 'Kreuzberg'], [27, 'Schöneberg'], [42.195, 'Brandenburger Tor']] : [[0, 'Start'], [7, 'Moabit'], [11, 'Mitte'], [17, 'Kreuzberg'], [21, 'Neukölln'], [27, 'Schöneberg'], [34, 'Wilmersdorf'], [42.195, 'Brandenburger Tor']];
+  const mid = (top + bot) / 2;
+  for (const [k, n] of marks) { const p = at(k / 42.195), up = p[1] < mid, anc = k === 0 ? 'start' : k > 42 ? 'end' : 'middle', y = up ? p[1] - (k === 0 ? 26 : 16) : p[1] + 26; g += `<text x="${(k === 0 ? p[0] - 4 : k > 42 ? p[0] + 6 : p[0]).toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}">${esc(n)}</text>`; }
+  const e = at(1); g += `<g transform="translate(${(e[0] - 15).toFixed(1)},${(e[1] - 52).toFixed(1)})" opacity=".9"><rect x="0" y="0" width="30" height="4" fill="#e9ecef"/><rect x="2" y="4" width="26" height="3" fill="#cfd4da"/>${[2, 8, 14, 20, 25].map(x => `<rect x="${x}" y="7" width="3" height="15" fill="#e9ecef"/>`).join('')}<rect x="0" y="22" width="30" height="2" fill="#cfd4da"/></g>`;
+  g += `<circle class="pulse" cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="16" fill="none" stroke="#ff6b48" stroke-width="3"/><circle cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="16" fill="#ff5a36" stroke="#24272c" stroke-width="3"/><text x="${me[0].toFixed(1)}" y="${(me[1] + 5.5).toFixed(1)}" text-anchor="middle" style="font:800 16px 'Barlow Condensed';fill:#fff">${lv.L}</text>`;
+  s.innerHTML = g;
+}
+function drawKm() {
+  const s = $('#kmchart'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const R = S.res, q = R.quests, l = 30, r = 6, t = 10, b = 24, mx = Math.max(70, ...q.map(x => Math.max(x.km, x.kmIst))), n = q.length, bw = (W - l - r) / n, cw = weekOf(R.today).w;
+  const y = v => t + (H - t - b) * (1 - v / mx);
+  let g = '';
+  for (const v of [0, 20, 40, 60]) g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  q.forEach((x, i) => {
+    const X = l + i * bw, w = Math.max(2, bw - 3);
+    g += `<rect x="${X + 1}" y="${y(x.km)}" width="${w}" height="${y(0) - y(x.km)}" rx="3" fill="var(--soft)" stroke="var(--line)"/>`;
+    if (x.kmIst) g += `<rect x="${X + 1 + w * .2}" y="${y(x.kmIst)}" width="${w * .6}" height="${y(0) - y(x.kmIst)}" rx="2" fill="var(--blue)"/>`;
+    if (x.w === cw) g += `<rect x="${X}" y="${t - 6}" width="${bw}" height="${H - t - b + 6}" fill="none" stroke="var(--hot)" stroke-width="1.5" rx="4"/>`;
+    if (x.w % (W < 520 ? 10 : 5) === 0 || x.w === cw) g += `<text x="${X + bw / 2}" y="${H - 6}" text-anchor="middle" ${x.w === cw ? 'style="fill:var(--hot);font-weight:700"' : ''}>${x.w === cw ? 'jetzt' : 'W' + x.w}</text>`;
+    g += `<rect x="${X}" y="0" width="${bw}" height="${H}" fill="transparent" data-tip="Woche ${x.w}: ${kmf(x.km)} km geplant · ${kmf(x.kmIst)} km gelaufen"/>`;
+  });
+  s.innerHTML = g;
+}
+function drawProg() {
+  const s = $('#progchart'); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const R = S.res, x0 = C.dn('2026-12-01'), x1 = C.dn(C.RACE) + 4, P0 = C.predict(C.vdot(C.T0.km, C.T0.sec), 42.195);
+  const pts = R.tests.map(t => ({ d: t.d, v: C.predict(C.vdot(t.km, t.sec), 42.195), t }));
+  const goals = [{ d: '2026-12-01', v: C.GOAL0 }, ...(S.cfg.goalLog || []).map(g => ({ d: g.d, v: g.to }))];
+  const all = [P0, ...pts.map(p => p.v), ...goals.map(g => g.v)], lo = Math.min(...all) - 240, hi = Math.max(...all) + 240;
+  const l = 52, r = W < 520 ? 70 : 96, t = 12, b = 26, X = d => l + (W - l - r) * (C.dn(d) - x0) / (x1 - x0), Y = v => t + (H - t - b) * (v - lo) / (hi - lo);
+  let g = '';
+  const step = (hi - lo) > 3600 ? 900 : 600;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) g += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end">${fmt(v).slice(0, -3)}</text>`;
+  ['2027-01-01', '2027-03-01', '2027-05-01', '2027-07-01', '2027-09-01'].forEach((d, i) => { if (W < 520 && i % 2) return; g += `<text x="${X(d)}" y="${H - 6}" text-anchor="middle">${MO[+d.slice(5, 7) - 1].slice(0, 3)}</text>`; });
+  g += `<line x1="${X(C.T0.d)}" y1="${Y(P0)}" x2="${X(C.GP)}" y2="${Y(C.sollAt(C.GP, R.st))}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"/><line x1="${X(C.GP)}" y1="${Y(C.sollAt(C.GP, R.st))}" x2="${X(C.RACE)}" y2="${Y(C.sollAt(C.RACE, R.st))}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  let gp = ''; goals.forEach((gg, i) => { const nx = goals[i + 1] ? goals[i + 1].d : C.RACE; gp += (i ? `L${X(gg.d)},${Y(goals[i - 1].v)}` : `M${X(gg.d)},${Y(gg.v)}`) + `L${X(gg.d)},${Y(gg.v)}L${X(nx)},${Y(gg.v)}`; });
+  g += `<path d="${gp}" fill="none" stroke="var(--hot)" stroke-width="2.5"/>`;
+  const tx = X(R.today); g += `<line x1="${tx}" x2="${tx}" y1="${t}" y2="${H - b}" stroke="var(--ink)" stroke-width="1" opacity=".5"/><text x="${tx + 4}" y="${t + 12}" style="fill:var(--ink)">heute</text>`;
+  let pp = ''; pts.forEach((p, i) => { pp += (i ? `L${X(p.d)},${Y(pts[i - 1].v)}L${X(p.d)},${Y(p.v)}` : `M${X(p.d)},${Y(p.v)}`); }); const lastV = pts[pts.length - 1].v; pp += `L${Math.max(tx, X(pts[pts.length - 1].d))},${Y(lastV)}`;
+  g += `<path d="${pp}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  pts.forEach(p => g += `<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="5" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/><circle cx="${X(p.d)}" cy="${Y(p.v)}" r="14" fill="transparent" data-tip="${esc(dD(p.d) + ' ' + (p.t.label || '') + ': ' + kmf(p.t.km) + ' km in ' + fmt(p.t.sec) + ' → Marathon ' + fmt(p.v))}"/>`);
+  const gEnd = goals[goals.length - 1].v, sEnd = C.sollAt(C.RACE, R.st);
+  const lab = [[Y(gEnd), 'Ziel ' + fmt(gEnd), 'var(--hot)'], [Y(lastV), 'Prognose ' + fmt(lastV), 'var(--blue)']];
+  if (Math.abs(lab[0][0] - lab[1][0]) < 16) lab[1][0] = lab[0][0] + (lab[1][0] >= lab[0][0] ? 16 : -16);
+  lab.forEach(([yy, txt, col]) => g += `<text x="${W - r + 6}" y="${yy + 4}" style="fill:${col};font-weight:700">${W < 520 ? txt.split(' ')[1] : txt}</text>`);
+  s.innerHTML = g;
+}
+let ro = null;
+function attachFigs() {
+  if (ro) ro.disconnect();
+  ro = new ResizeObserver(() => { drawCourse(); drawKm(); drawProg(); });
+  ['#course', '#kmchart', '#progchart'].forEach(id => { const el = $(id); if (el && el.closest('.view:not([hidden])')) ro.observe(el); });
+}
+
+/* ---------- Rahmen: Routing, Toast, Level-Up ---------- */
+const VIEWS = { heute: vHeute, plan: vPlan, log: vLog, ziel: vZiel, erfolge: vErfolge, uebungen: vUebungen, garmin: vGarmin };
+function cur() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'heute'; }
+function render() {
+  if (!S.res) return;
+  const v = cur();
+  document.querySelectorAll('.view').forEach(el => el.hidden = el.id !== 'v-' + v);
+  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const ae = document.activeElement; if (v === 'garmin' && ae && ae.matches('#v-garmin input:not([type=file]),#v-garmin textarea,#v-garmin select')) return;
+  VIEWS[v](); attachFigs();
+}
+let tT = null;
+function toast(html) { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 4200); }
+function levelUp(lv) {
+  const p = $('#panel'); if (S.form) return;
+  p.innerHTML = `<div class="lvlup"><div class="kick" style="justify-content:center"><span>Level aufgestiegen</span></div><div class="big">${lv.L}</div><h2>${esc(lv.title)}</h2><p>Du bist jetzt bei Kilometer ${lv.L} von 42${MARKS[lv.L] ? ', Höhe ' + esc(MARKS[lv.L]) : ''}. Noch ${de(lv.to - lv.xp)} XP bis Level ${Math.min(42, lv.L + 1)}.</p><div class="acts" style="justify-content:center"><button class="btn hot" data-act="close">Weiter</button></div></div>`;
+  $('#modal').hidden = false;
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'unit') { const dn = S.res.done.get(b.dataset.key); openForm(dn ? { id: dn.e.id } : { planKey: b.dataset.key, d: C.BYKEY[b.dataset.key].d <= S.res.today ? C.BYKEY[b.dataset.key].d : S.res.today }); }
+  else if (a === 'edit') openForm({ id: b.dataset.id });
+  else if (a === 'new') openForm({});
+  else if (a === 'open') { if (cur() !== 'log') { S.open = b.dataset.id; location.hash = 'log'; } else { S.open = S.open === b.dataset.id ? null : b.dataset.id; render(); } }
+  else if (a === 'mob') { await putEntry({ id: uid(), d: b.dataset.d, kind: 'mobility', source: 'manual', t: Date.now() }); toast('<b>+15 XP</b><span>Mobility erledigt</span>'); }
+  else if (a === 'filter') { S.filter = b.dataset.f; render(); }
+  else if (a === 'close') closeForm();
+  else if (a === 'save') saveForm();
+  else if (a === 'del') { const id = S.form.ed.id; if (b.dataset.sure) { closeForm(); delEntry(id); toast('<span>Eintrag gelöscht</span>'); } else { b.dataset.sure = 1; b.textContent = 'Wirklich löschen?'; } }
+  else if (a === 'check') { const cs = C.checkState(S.res); if (!cs.due) return; const r = cs.rec, log = [...(S.cfg.goalLog || [])]; if (b.dataset.acc === '1' && r.to !== r.G) log.push({ d: S.res.today, from: r.G, to: r.to, why: r.why, check: cs.due[0] }); putCfg({ goalLog: log, checksDone: [...(S.cfg.checksDone || []), cs.due[0]] }); toast(`<span>Ziel-Check erledigt. Ziel: <b style="font-size:20px">${fmt(b.dataset.acc === '1' ? r.to : r.G)}</b></span>`); }
+  else if (a === 'addtest') { const sec = ptime($('#t-s').value), km = +$('#t-k').value, d = $('#t-d').value; if (!sec || !d) { $('#t-s').focus(); return; } putCfg({ manualTests: [...(S.cfg.manualTests || []), { d, km, sec, label: 'Nachgetragen' }] }); toast(`<span>Test gespeichert: Prognose jetzt <b style="font-size:20px">${fmt(S.res.ctx.pred)}</b></span>`); }
+  else if (a === 'deltest') { const l = [...S.cfg.manualTests]; l.splice(+b.dataset.i, 1); putCfg({ manualTests: l }); }
+  else if (a === 'lthr') { const v = parseInt($('#lthr').value); if (v >= 120 && v <= 210) { putCfg({ lthr: v }); toast('<span>Pulsbereiche aktualisiert</span>'); } }
+  else if (a === 'export') { const io = $('#io'); io.hidden = false; $('#ioacts').hidden = true; io.value = JSON.stringify({ entries: [...S.entries.values()], cfg: S.cfg }); io.select(); try { await navigator.clipboard.writeText(io.value); $('#iomsg').textContent = 'In die Zwischenablage kopiert.'; } catch (e) { $('#iomsg').textContent = 'Markiert: mit Strg/Cmd+C kopieren.'; } }
+  else if (a === 'import') { const io = $('#io'); io.hidden = false; io.value = ''; $('#ioacts').hidden = false; io.focus(); $('#iomsg').textContent = 'Gesicherte Daten einfügen und importieren.'; }
+  else if (a === 'doimport') { try { const o = JSON.parse($('#io').value); const es = (o.entries || []).filter(e => e && e.id && e.d && e.kind); await putMany(es); if (o.cfg) putCfg(Object.assign(defCfg(), o.cfg)); $('#iomsg').textContent = es.length + ' Einträge importiert.'; } catch (e) { $('#iomsg').textContent = 'Das sind keine gültigen Daten.'; } }
+  else if (a === 'sync') syncNow();
+  else if (a === 'reload') { sbSig = ''; await sbLoad(); closeForm(); toast('<span>Daten neu geladen</span>'); }
+  else if (a === 'logout') { if (sb) await sb.auth.signOut(); }
+  else if (a === 'migrate') { const es = (S.local.entries || []).filter(e => e && e.id && !S.entries.has(e.id)); await putMany(es); S.local = null; try { localStorage.removeItem(LS); } catch (e) { } toast(`<span>${es.length} Einträge übernommen</span>`); }
+});
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeForm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeForm(); });
+$('#panel').addEventListener('input', e => {
+  if (!S.form) return;
+  if (e.target.id === 'f-rpe') { e.target.dataset.set = '1'; $('#f-rpev').textContent = e.target.value + '/10'; }
+  if (e.target.id === 'f-d') fillUnits();
+  if (e.target.id === 'f-u') { S.form.f.sel = e.target.value; const r = C.BYKEY[e.target.value]; if (r && r.km && !S.form.ed) $('#f-km').value = C.kmOf(r, S.res.st); }
+  syncForm();
+});
+$('#panel').addEventListener('change', e => { if (S.form && e.target.matches('select,input[type=radio]')) syncForm(); });
+const tip = $('#tip');
+document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('[data-tip]'); if (!t) { tip.style.display = 'none'; return; } tip.textContent = t.getAttribute('data-tip'); tip.style.display = 'block'; tip.style.left = Math.min(e.clientX + 12, innerWidth - 250) + 'px'; tip.style.top = (e.clientY - 40) + 'px'; });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+/* ---------- Garmin-Sync per Knopf (startet die geplante Aufgabe auf dem Mac) ---------- */
+const TRIG = 'trig_013oa5dbsr3HB8vcbGYiZQR2', TRIGNAME = 'Garmin-Sync Marathon Quest', CCR = 'Claude Code Remote';
+const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+function syncText() {
+  const run = S.cfg.syncRun, loc = S.sync, now = Date.now();
+  if (loc && loc.state === 'error') return { t: loc.msg, warn: true, busy: false };
+  if (run && loc && run.at === loc.at) {
+    if (run.state === 'running') return { t: 'Sync läuft auf deinem Mac …', busy: true };
+    if (run.state === 'done') return { t: `Fertig um ${hhmm(loc.doneAt || now)}: ${run.n ? run.n + (run.n === 1 ? ' neue Aktivität' : ' neue Aktivitäten') : 'nichts Neues bei Garmin'}`, busy: false };
+    if (run.state === 'login') return { t: 'Garmin hat dich abgemeldet. Melde dich in der Claude-App im Browser kurz neu an.', warn: true, busy: false };
+    if (run.state === 'offline') return { t: 'Der Browser der Claude-App war nicht erreichbar.', warn: true, busy: false };
+  }
+  if (loc && loc.state === 'fired') {
+    const age = now - loc.at;
+    if (age < 120e3) return { t: 'Sync gestartet, wartet auf deinen Mac …', busy: true };
+    if (age < 600e3) return { t: 'Dein Mac hat noch nicht reagiert. Ist er an und die Claude-App offen?', warn: true, busy: true };
+    return { t: 'Keine Antwort vom Mac. Versuch es nochmal, wenn er an ist.', warn: true, busy: false };
+  }
+  if (run && run.state === 'running' && now - run.at < 600e3) return { t: 'Sync läuft auf deinem Mac …', busy: true };
+  if (run && run.state === 'done') return { t: `Zuletzt synchronisiert: ${new Date(run.at).toDateString() === new Date().toDateString() ? 'heute' : new Date(run.at).toLocaleDateString('de-DE')} ${hhmm(run.at)}`, busy: false };
+  if (S.cfg.lastImport) return { t: 'Zuletzt: ' + S.cfg.lastImport, busy: false };
+  return { t: '', busy: false };
+}
+function showSync() {
+  const s = syncText(), b = $('#syncbtn'), el = $('#syncst'), m = $('#syncmsg');
+  if (b) { b.disabled = s.busy; b.querySelector('span').textContent = s.busy ? 'Sync läuft' : 'Garmin-Sync'; b.querySelector('svg').classList.toggle('spin', !!s.busy); }
+  if (el) { el.textContent = s.t; el.classList.toggle('warn', !!s.warn); }
+  if (m) m.textContent = s.t;
+}
+function syncFail(msg) { S.sync = { at: Date.now(), state: 'error', msg }; showSync(); }
+async function fire(id, at) {
+  const text = `Ausgelöst über den Sync-Knopf in der App, Kennung ${at}. Zusätzlich zu den Schritten oben: 1) Schreibe ganz am Anfang in cfg/main das Feld syncRun = {"at": ${at}, "state": "running"} (mcp__claude-artifacts__db_get für die Version, dann db_write op "merge" mit ifVersion; fehlt cfg/main, op "set" mit goalLog [], checksDone [], manualTests [], lthr 175 und syncRun). 2) Musst du wegen der Garmin-Anmeldung abbrechen, setze syncRun = {"at": ${at}, "state": "login"}; ist der eingebaute Browser nicht erreichbar, syncRun = {"at": ${at}, "state": "offline"}. 3) Ganz am Ende setze syncRun = {"at": ${at}, "state": "done", "n": <Anzahl neu übernommener Aktivitäten>}. 4) Bei diesem manuellen Sync keine PushNotification senden.`;
+  return S.mcp.callTool(CCR, 'fire_trigger', { trigger_id: id, text }, { cache: false });
+}
+function syncInfo() {
+  const p = $('#panel');
+  p.innerHTML = `<div class="row2"><h2 id="mh">Garmin-Sync</h2><button class="btn ghost sm" data-act="close">Schließen</button></div>
+  <p><b>Automatisch:</b> Jeden Abend um 20:36 Uhr holt Claude deine neuen Aktivitäten aus Garmin Connect und trägt sie hier ein. Dein Mac muss dafür an sein und die Claude-App offen.</p>
+  <p><b>Sofort:</b> Öffne die Sync-Fernbedienung in Claude und tipp dort auf „Garmin-Sync“. Nach 1 bis 3 Minuten erscheinen die Läufe hier, ein Neuladen der Seite holt sie sofort.</p>
+  <div class="acts"><a class="btn hot" href="${esc(REMOTE)}" target="_blank" rel="noopener">Sync-Fernbedienung öffnen</a><button class="btn ghost" data-act="reload">Daten neu laden</button></div>
+  <p class="note">${esc(syncText().t || 'Noch kein Sync gelaufen.')}</p>`;
+  $('#modal').hidden = false;
+}
+async function syncNow() {
+  if (S.mode === 'supa' || (!S.mcp && SUPA)) return syncInfo();
+  if (syncText().busy) return;
+  if (!S.mcp) return syncFail('Der Knopf funktioniert nur, wenn die App in Claude geöffnet ist (claude.ai oder Claude-App).');
+  if (S.canSync === false) return syncFail('Claude Code Remote ist für diese Seite nicht verfügbar. Der abendliche Abgleich läuft trotzdem.');
+  const at = Date.now();
+  S.sync = { at, state: 'fired' }; showSync();
+  try { await fire(S.trig || TRIG, at); }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'tool_error' && !S.trig) {
+      try { const r = await S.mcp.callTool(CCR, 'list_triggers', { limit: 100 }, { cache: false }); const list = (r.payload && (r.payload.triggers || r.payload)) || []; const tr = Array.isArray(list) && list.find(x => x && x.name === TRIGNAME); if (tr) { S.trig = tr.id; await fire(tr.id, at); return; } } catch (e2) { }
+      return syncFail('Die Abgleich-Aufgabe wurde nicht gefunden. Sag Claude: „Richte den Garmin-Sync neu ein“.');
+    }
+    if (c === 'approval_required') return syncFail('Bitte erlaube der App beim nächsten Klick, die Abgleich-Aufgabe zu starten.');
+    if (c === 'needs_reauth') return syncFail('Claude Code Remote muss neu verbunden werden: claude.ai → Einstellungen → Konnektoren.');
+    if (c === 'server_not_connected' || c === 'selection_required') return syncFail('Claude Code Remote ist nicht verbunden: claude.ai → Einstellungen → Konnektoren.');
+    if (c === 'not_in_manifest' || c === 'blocked_by_policy') return syncFail('Der Sync ist für diese Seite nicht freigegeben. Erlaube den Zugriff, wenn Claude danach fragt.');
+    if (c === 'server_unavailable' || c === 'upstream_error') { S.sync = { at, state: 'fired' }; showSync(); return; }
+    return syncFail('Sync konnte nicht starten' + (e && e.message ? ': ' + String(e.message).slice(0, 140) : '.'));
+  }
+}
+let lastRunSeen = null;
+function onCfgSync() {
+  const run = S.cfg.syncRun;
+  if (run && S.sync && run.at === S.sync.at && run.state === 'done' && lastRunSeen !== run.at + ':done') {
+    lastRunSeen = run.at + ':done'; S.sync.doneAt = Date.now();
+    const neu = [...S.res.rows].filter(x => x.e.source === 'garmin' && (x.e.t || 0) > 0).sort((a, b) => (b.e.t || 0) - (a.e.t || 0)).slice(0, run.n || 0);
+    const xp = neu.reduce((s, x) => s + x.ev.xp, 0);
+    toast(run.n ? `<b>+${de(xp)}</b><span>${run.n} ${run.n === 1 ? 'neue Aktivität' : 'neue Aktivitäten'} aus Garmin</span>` : '<span>Sync fertig: nichts Neues bei Garmin</span>');
+  }
+  showSync();
+}
+setInterval(showSync, 15000);
+
+/* ---------- Eigene Datenbank (Supabase) mit Login ---------- */
+const SUPA = window.MQ_SUPA || null, REMOTE = 'https://claude.ai/artifact/TWnNcC3gsbc3WEnwF7qQeC';
+let sb = null, sbUser = null, sbSig = '', sbPoll = null;
+function supaErr(e) { setStore('Speichern fehlgeschlagen: ' + String(e && e.message || e).slice(0, 80)); }
+async function sbLoad() {
+  if (!sb || !sbUser) return;
+  const { data, error } = await sb.from('docs').select('path,data');
+  if (error) { setStore('Daten nicht erreichbar: ' + String(error.message).slice(0, 80)); return; }
+  const sig = JSON.stringify(data.map(d => [d.path, d.data]).sort((a, b) => a[0] < b[0] ? -1 : 1));
+  if (sig !== sbSig) {
+    sbSig = sig;
+    const ents = new Map(); let cfg = defCfg();
+    for (const d of data) { if (d.path.startsWith('runs/')) { const e = Object.assign({}, d.data, { id: d.path.slice(5) }); ents.set(e.id, e); } else if (d.path === 'cfg/main') cfg = Object.assign(defCfg(), d.data); }
+    S.entries = ents; S.cfg = cfg; refresh();
+  }
+  markReady(); setStore('Angemeldet als ' + sbUser.email);
+}
+function loginForm(msg) {
+  const p = $('#panel');
+  p.innerHTML = `<h2 id="mh">Marathon Quest</h2><p class="muted">Melde dich an, damit deine Läufe auf allen Geräten gleich sind. Nur du kannst deine Daten sehen.</p>
+  <form id="login"><div class="field"><label for="l-mail">E-Mail</label><input class="inp" type="email" id="l-mail" autocomplete="username" required></div>
+  <div class="field"><label for="l-pw">Passwort</label><input class="inp" type="password" id="l-pw" autocomplete="current-password" minlength="8" required></div>
+  <div class="acts"><button class="btn hot" type="submit" data-mode="in">Anmelden</button><button class="btn ghost" type="submit" data-mode="up">Konto anlegen</button></div>
+  <p class="msg" id="l-msg" role="status">${esc(msg || '')}</p></form>`;
+  $('#modal').hidden = false; S.login = true;
+  const f = $('#login'); let mode = 'in';
+  f.querySelectorAll('button[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; }));
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = $('#l-mail').value.trim(), password = $('#l-pw').value, m = $('#l-msg');
+    m.textContent = mode === 'in' ? 'Melde an …' : 'Lege Konto an …';
+    const r = mode === 'in' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+    if (r.error) { m.textContent = /invalid login/i.test(r.error.message) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(r.error.message) ? 'Bitte bestätige zuerst den Link in deiner E-Mail.' : /signups not allowed/i.test(r.error.message) ? 'Neue Konten sind gesperrt.' : r.error.message; return; }
+    if (mode === 'up' && !r.data.session) { m.textContent = 'Fast geschafft: Bestätige den Link in der E-Mail, die gerade kam, und melde dich dann hier an.'; return; }
+  });
+}
+async function startSupa() {
+  if (!window.supabase || !window.supabase.createClient) { setStore('Datenbank-Bibliothek nicht geladen'); return goLocal(); }
+  S.mode = 'supa'; S.local = null; S.entries = new Map(); S.cfg = defCfg(); refresh();
+  sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  sb.auth.onAuthStateChange((ev, session) => {
+    const u = session && session.user;
+    if (u && (!sbUser || sbUser.id !== u.id)) { sbUser = u; if (S.login) { S.login = false; closeForm(); } sbLoad(); }
+    if (!u && ev === 'SIGNED_OUT') { sbUser = null; S.entries = new Map(); S.cfg = defCfg(); sbSig = ''; refresh(); loginForm(); }
+  });
+  const { data } = await sb.auth.getSession();
+  if (data.session) { sbUser = data.session.user; sbLoad(); } else { setStore('Nicht angemeldet'); loginForm(); }
+  clearInterval(sbPoll); sbPoll = setInterval(() => { if (!document.hidden) sbLoad(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sbLoad(); });
+}
+/* Schnittstelle für den Garmin-Sync durch Claude (im eingebauten Browser der Claude-App) */
+window.mqStatus = () => ({ mode: S.mode, user: sbUser ? sbUser.email : null, ready: S.ready, ids: [...S.entries.keys()], runs: [...S.entries.values()].filter(e => e.kind === 'run').map(e => ({ id: e.id, d: e.d, km: e.km })) });
+window.mqGarminImport = async list => {
+  if (S.mode !== 'supa' || !sbUser) return { error: 'nicht angemeldet' };
+  await sbLoad();
+  const all = (list || []).filter(e => e && e.id && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && ['run', 'kraft', 'mobility'].includes(e.kind));
+  const dup = e => S.entries.has(e.id) || (e.kind === 'run' && [...S.entries.values()].some(x => x.kind === 'run' && x.d === e.d && Math.abs((x.km || 0) - (e.km || 0)) <= 0.1));
+  const neu = [];
+  for (const e of all) { if (dup(e) || neu.some(x => x.id === e.id || (e.kind === 'run' && x.kind === 'run' && x.d === e.d && Math.abs((x.km || 0) - (e.km || 0)) <= 0.1))) continue; neu.push(Object.assign({ source: 'garmin', t: Date.now() }, e)); }
+  if (neu.length) await putMany(neu);
+  return { added: neu.length, skipped: all.length - neu.length, added_ids: neu.map(e => e.id) };
+};
+window.mqSetCfg = async patch => { if (S.mode !== 'supa' || !sbUser) return { error: 'nicht angemeldet' }; await sbLoad(); putCfg(patch || {}); await cfgQ; return { ok: true }; };
+
+/* ---------- Start ---------- */
+const loc = loadLocal();
+S.local = loc;
+if (loc) { (loc.entries || []).forEach(e => e && e.id && S.entries.set(e.id, e)); Object.assign(S.cfg, loc.cfg || {}); }
+refresh();
+setStore('Speicher wird verbunden …');
+const goLocal = () => { if (S.mode === 'db') return; S.mode = 'local'; S.local = null; setStore('Nur in diesem Browser gespeichert'); markReady(); render(); };
+const cl = window.claude;
+if (SUPA) startSupa();
+else if (cl && typeof cl.use === 'function') {
+  cl.use('db').then(db => {
+    if (!db) return goLocal();
+    S.db = db; S.mode = 'db'; S.entries = new Map(); S.cfg = defCfg();
+    if (!(loc && loc.entries && loc.entries.length)) S.local = null;
+    setStore('Gespeichert in deinem Claude-Konto');
+    let got = false; const timer = setTimeout(() => { if (!got) setStore('Daten noch nicht erreichbar, bitte später neu laden'); }, 10000);
+    db.collection('runs').onSnapshot(snap => { got = true; clearTimeout(timer); S.entries = new Map(snap.docs.map(d => [d.id, Object.assign({}, clean(d.data()), { id: d.id })])); refresh(); if (!snap.metadata.fromCache) markReady(); setStore('Gespeichert in deinem Claude-Konto'); }, err => { clearTimeout(timer); dbErr(err); });
+    db.doc('cfg/main').onSnapshot(d => { if (d.exists) S.cfg = Object.assign(defCfg(), clean(d.data())); refresh(); }, dbErr);
+  }).catch(goLocal);
+  cl.use('mcp').then(m => { S.mcp = m; if (!m) return; m.listTools(CCR).then(r => { const s = (r.servers || []).find(x => x.server === CCR); S.canSync = !!(s && (s.tools || []).some(x => x.name === 'fire_trigger')); }).catch(() => { S.canSync = null; }); }).catch(() => { });
+} else goLocal();
+showSync();
+}
+</script>
+</body>
+</html>
