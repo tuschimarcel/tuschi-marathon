@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marathon Quest Berlin</title>
 <meta name="robots" content="noindex">
+<script>document.documentElement.classList.add("locked")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -266,6 +267,16 @@ input[type=range]{width:100%;accent-color:var(--hot);height:32px}
 .toast b{font:800 26px/1 "Barlow Condensed";color:#ff7a5a}
 .lvlup{text-align:center}
 .lvlup .big{font-size:84px;color:var(--hot)}
+html.locked body>*:not(#gate){display:none!important}
+#gate{position:fixed;inset:0;z-index:60;background:#24272c;display:grid;place-items:center;padding:24px 16px}
+.gcard{width:min(380px,100%);background:#1e2125;border:1px solid #3a3e45;border-radius:16px;padding:28px 24px;display:grid;gap:12px;justify-items:center;text-align:center;color:#eef0f2}
+.gcard h1{font-size:36px}
+.gcard .gsub{margin:0;color:#a9b0b8}
+.gcard .inp{background:#141619;color:#eef0f2;border-color:#3a3e45;text-align:center}
+.gcard .btn{width:100%;justify-content:center}
+.gcard .msg{min-height:1.4em;margin:0;color:#ffb4a3;font-size:15px}
+.glink{background:none;border:0;color:#a9b0b8;text-decoration:underline;cursor:pointer;font-size:14px;min-height:36px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #tip{position:fixed;pointer-events:none;background:var(--asph);color:#fff;font-size:13px;padding:6px 9px;border-radius:7px;z-index:40;display:none;max-width:240px}
 @media(max-width:600px){.modal{padding:0;place-items:end stretch}.panel{border-radius:14px 14px 0 0;max-height:92%}}
 </style>
@@ -1037,7 +1048,7 @@ function vGarmin() {
   <div><h3>Test oder Wettkampf nachtragen</h3><div class="frow"><div class="field"><label for="t-d">Datum</label><input class="inp" type="date" id="t-d" value="${S.res.today}"></div><div class="field"><label for="t-k">Distanz</label><select class="inp" id="t-k"><option value="5">5 km</option><option value="10">10 km</option><option value="21.0975">Halbmarathon</option><option value="42.195">Marathon</option></select></div><div class="field"><label for="t-s">Zeit</label><input class="inp" id="t-s" placeholder="23:40" inputmode="numeric"></div></div><div class="acts"><button class="btn" data-act="addtest">Test speichern</button></div>
   ${(S.cfg.manualTests || []).length ? `<div class="scroll" style="margin-top:10px"><table><tbody>${S.cfg.manualTests.map((t, i) => `<tr><td>${dD(t.d)}</td><td class="n">${kmf(t.km)} km · ${fmt(t.sec)}</td><td class="n"><button class="btn ghost sm" data-act="deltest" data-i="${i}">Löschen</button></td></tr>`).join('')}</tbody></table></div>` : ''}</div>
   <div><h3>Laktatschwellen-Puls</h3><p class="note">Aus Garmin Connect. Daraus kommen alle Pulsbereiche.</p><div class="frow"><div class="field"><label for="lthr">bpm</label><input class="inp" type="number" id="lthr" value="${S.cfg.lthr || 175}" min="120" max="210"></div></div><div class="acts"><button class="btn" data-act="lthr">Übernehmen</button></div></div>
-  <div><h3>Daten sichern</h3><p class="note">Gespeichert: ${S.mode === 'supa' ? 'in deiner eigenen Datenbank, auf allen Geräten gleich (' + esc(sbUser ? sbUser.email : '') + ').' : S.mode === 'db' ? 'in deinem Claude-Konto, auf allen Geräten gleich.' : 'nur in diesem Browser.'}</p>${S.mode === 'supa' ? '<div class="acts"><button class="btn ghost" data-act="logout">Abmelden</button></div>' : ''}<div class="acts"><button class="btn ghost" data-act="export">Daten kopieren</button><button class="btn ghost" data-act="import">Daten einfügen</button>${S.mode === 'db' && n ? `<button class="btn" data-act="migrate">${n} lokale Einträge übernehmen</button>` : ''}</div><textarea class="inp" id="io" hidden aria-label="Daten als JSON"></textarea><div class="acts" id="ioacts" hidden><button class="btn" data-act="doimport">Importieren</button></div><div class="msg" id="iomsg"></div></div>
+  <div><h3>Daten sichern</h3><p class="note">Gespeichert: ${S.mode === 'supa' ? 'in deiner eigenen Datenbank, auf allen Geräten gleich, geschützt durch dein Passwort.' : S.mode === 'db' ? 'in deinem Claude-Konto, auf allen Geräten gleich.' : 'nur in diesem Browser.'}</p>${S.mode === 'supa' ? '<div class="acts"><button class="btn ghost" data-act="logout">Seite sperren (abmelden)</button></div>' : ''}<div class="acts"><button class="btn ghost" data-act="export">Daten kopieren</button><button class="btn ghost" data-act="import">Daten einfügen</button>${S.mode === 'db' && n ? `<button class="btn" data-act="migrate">${n} lokale Einträge übernehmen</button>` : ''}</div><textarea class="inp" id="io" hidden aria-label="Daten als JSON"></textarea><div class="acts" id="ioacts" hidden><button class="btn" data-act="doimport">Importieren</button></div><div class="msg" id="iomsg"></div></div>
   </div></div></div>`;
   const dz = $('#drop'), fi = $('#csv');
   fi.addEventListener('change', () => fi.files[0] && readCSV(fi.files[0]));
@@ -1389,38 +1400,60 @@ async function sbLoad() {
     for (const d of data) { if (d.path.startsWith('runs/')) { const e = Object.assign({}, d.data, { id: d.path.slice(5) }); ents.set(e.id, e); } else if (d.path === 'cfg/main') cfg = Object.assign(defCfg(), d.data); }
     S.entries = ents; S.cfg = cfg; refresh();
   }
-  markReady(); setStore('Angemeldet als ' + sbUser.email);
+  markReady(); setStore('Gespeichert in deiner Datenbank');
 }
-function loginForm(msg) {
-  const p = $('#panel');
-  p.innerHTML = `<h2 id="mh">Marathon Quest</h2><p class="muted">Melde dich an, damit deine Läufe auf allen Geräten gleich sind. Nur du kannst deine Daten sehen.</p>
-  <form id="login"><div class="field"><label for="l-mail">E-Mail</label><input class="inp" type="email" id="l-mail" autocomplete="username" required></div>
-  <div class="field"><label for="l-pw">Passwort</label><input class="inp" type="password" id="l-pw" autocomplete="current-password" minlength="8" required></div>
-  <div class="acts"><button class="btn hot" type="submit" data-mode="in">Anmelden</button><button class="btn ghost" type="submit" data-mode="up">Konto anlegen</button></div>
-  <p class="msg" id="l-msg" role="status">${esc(msg || '')}</p></form>`;
-  $('#modal').hidden = false; S.login = true;
-  const f = $('#login'); let mode = 'in';
-  f.querySelectorAll('button[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; }));
-  f.addEventListener('submit', async ev => {
-    ev.preventDefault();
-    const email = $('#l-mail').value.trim(), password = $('#l-pw').value, m = $('#l-msg');
-    m.textContent = mode === 'in' ? 'Melde an …' : 'Lege Konto an …';
-    const r = mode === 'in' ? await sb.auth.signInWithPassword({ email, password }) : await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (r.error) { m.textContent = /invalid login/i.test(r.error.message) ? 'E-Mail oder Passwort stimmt nicht.' : /not confirmed/i.test(r.error.message) ? 'Bitte bestätige zuerst den Link in deiner E-Mail.' : /signups not allowed/i.test(r.error.message) ? 'Neue Konten sind gesperrt.' : r.error.message; return; }
-    if (mode === 'up' && !r.data.session) { m.textContent = 'Fast geschafft: Bestätige den Link in der E-Mail, die gerade kam, und melde dich dann hier an.'; return; }
-  });
+const OWNER = atob('dHVzY2hpLm1hcmNlbEBnbWFpbC5jb20='), OWNER_MASK = OWNER.replace(/^(.{3}).*(@.*)$/, '$1…$2');
+function lock(on) { document.documentElement.classList.toggle('locked', !!on); }
+function showGate(msg) {
+  lock(true);
+  let g = $('#gate');
+  if (!g) {
+    g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g);
+    g.innerHTML = `<form class="gcard" id="gform" autocomplete="on"><svg viewBox="0 0 26 26" width="44" height="44" aria-hidden="true"><path d="M3 20 C8 20 8 6 13 6 S18 20 23 20" fill="none" stroke="#5d8fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="13" cy="6" r="3.4" fill="#ff6b48"/></svg>
+      <h1 id="gh">Marathon Quest</h1><p class="gsub">Bitte Passwort eingeben</p>
+      <input type="email" name="username" autocomplete="username" value="${esc(OWNER)}" style="display:none" tabindex="-1" aria-hidden="true">
+      <label class="sr" for="g-pw">Passwort</label><input class="inp" type="password" id="g-pw" name="password" autocomplete="current-password" placeholder="Passwort" required minlength="6">
+      <button class="btn hot" type="submit" id="g-go">Öffnen</button>
+      <p class="msg" id="g-msg" role="status" aria-live="polite"></p>
+      <button class="glink" type="button" id="g-setup">Erstes Mal hier? Passwort festlegen</button></form>`;
+    $('#gform').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const pw = $('#g-pw').value, m = $('#g-msg');
+      if (!pw) return;
+      m.textContent = 'Öffne …'; $('#g-go').disabled = true;
+      const r = await sb.auth.signInWithPassword({ email: OWNER, password: pw });
+      $('#g-go').disabled = false;
+      if (r.error) {
+        const em = r.error.message || '';
+        m.textContent = /invalid login/i.test(em) ? 'Falsches Passwort.' : /not confirmed/i.test(em) ? 'Fast geschafft: Bestätige zuerst den Link in der E-Mail an ' + OWNER_MASK + '.' : em;
+        $('#g-pw').select();
+      }
+    });
+    $('#g-setup').addEventListener('click', async () => {
+      const pw = $('#g-pw').value, m = $('#g-msg');
+      if (!pw || pw.length < 6) { m.textContent = 'Tipp oben zuerst das gewünschte Passwort ein (mindestens 6 Zeichen), dann hier klicken.'; $('#g-pw').focus(); return; }
+      m.textContent = 'Lege Passwort fest …';
+      const r = await sb.auth.signUp({ email: OWNER, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+      if (r.error) { const em = r.error.message || ''; m.textContent = /already registered|signups not allowed/i.test(em) ? 'Das Passwort ist schon festgelegt. Gib es oben ein und tipp auf „Öffnen“.' : em; return; }
+      if (r.data && r.data.session) return;
+      m.textContent = 'Fast geschafft: Eine Bestätigungs-Mail ist unterwegs an ' + OWNER_MASK + '. Link anklicken, dann hier das Passwort eingeben.';
+    });
+  }
+  const m = $('#g-msg'); if (m) m.textContent = msg || '';
+  setTimeout(() => { const p = $('#g-pw'); if (p) p.focus(); }, 50);
 }
+function hideGate() { lock(false); const g = $('#gate'); if (g) g.remove(); }
 async function startSupa() {
   if (!window.supabase || !window.supabase.createClient) { setStore('Datenbank-Bibliothek nicht geladen'); return goLocal(); }
   S.mode = 'supa'; S.local = null; S.entries = new Map(); S.cfg = defCfg(); refresh();
   sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   sb.auth.onAuthStateChange((ev, session) => {
     const u = session && session.user;
-    if (u && (!sbUser || sbUser.id !== u.id)) { sbUser = u; if (S.login) { S.login = false; closeForm(); } sbLoad(); }
-    if (!u && ev === 'SIGNED_OUT') { sbUser = null; S.entries = new Map(); S.cfg = defCfg(); sbSig = ''; refresh(); loginForm(); }
+    if (u && (!sbUser || sbUser.id !== u.id)) { sbUser = u; hideGate(); sbLoad(); }
+    if (!u && ev === 'SIGNED_OUT') { sbUser = null; S.entries = new Map(); S.cfg = defCfg(); sbSig = ''; refresh(); showGate('Abgemeldet.'); }
   });
   const { data } = await sb.auth.getSession();
-  if (data.session) { sbUser = data.session.user; sbLoad(); } else { setStore('Nicht angemeldet'); loginForm(); }
+  if (data.session) { sbUser = data.session.user; hideGate(); sbLoad(); } else { setStore('Gesperrt'); showGate(); }
   clearInterval(sbPoll); sbPoll = setInterval(() => { if (!document.hidden) sbLoad(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sbLoad(); });
 }
