@@ -1110,7 +1110,7 @@ function vKoerper() {
     <div class="stat"><b>${vo2 ? de(vo2.v, 1) : '–'}</b><span>VO2max${vo2 ? ' · ' + dD(vo2.d) : ''}</span></div>
     <div class="stat"><b style="font-size:22px">${stt ? esc(String(stt.v)) : '–'}</b><span>Trainingszustand</span></div>
     <div class="stat"><b>${load ? Math.round(load.v) : '–'}</b><span>Akute Last${acwr ? ' · ACWR ' + esc(String(acwr.v)) : ''}</span></div>
-    <div class="stat"><b>${rdy ? Math.round(rdy.v) : '–'}</b><span>Garmin-Trainingsbereitschaft</span></div></div>
+    ${rdy || !L(h => h.load && h.load.chronic) ? `<div class="stat"><b>${rdy ? Math.round(rdy.v) : '–'}</b><span>Garmin-Trainingsbereitschaft</span></div>` : `<div class="stat"><b>${Math.round(L(h => h.load && h.load.chronic).v)}</b><span>Chronische Last (4 Wochen)</span></div>`}</div>
     ${P ? `<div class="scroll"><table><thead><tr><th>Distanz</th><th class="n">Garmin</th><th class="n">Marathon Quest</th></tr></thead><tbody>${[['5 km', 'k5', 5], ['10 km', 'k10', 10], ['Halbmarathon', 'hm', 21.0975], ['Marathon', 'm', 42.195]].map(([n, k, km]) => `<tr><td>${n}</td><td class="n">${P[k] ? fmt(P[k]) : '–'}</td><td class="n">${fmt(C.predict(c.Vt, km))}</td></tr>`).join('')}</tbody></table></div><p class="note">Garmin schätzt aus der Uhr (Stand ${dD(pred.d)}), Marathon Quest aus deinem letzten Test. Für den Ziel-Check zählen die Tests.</p>` : '<p class="note">Garmin-Rennprognosen kommen mit dem nächsten Sync.</p>'}
     <p class="note">${[spo2 ? 'SpO2 Ø ' + Math.round(spo2.v) + ' %' : null, resp ? 'Atemfrequenz Ø ' + de(resp.v, 1) + '/min' : null, wt ? 'Gewicht ' + de(wt.v, 1) + ' kg (' + dD(wt.d) + ')' : null].filter(Boolean).join(' · ')}</p></div>`;
   const runsWx = S.res.rows.filter(x => x.e.kind === 'run' && x.e.wx).sort((a, b) => a.e.d < b.e.d ? 1 : -1).slice(0, 8);
@@ -1128,7 +1128,8 @@ function drawMinis() {
     const val = d => { const h = H[d]; if (!h) return null; try { const v = m.get(h); return v == null || !isFinite(v) ? null : +v; } catch (e) { return null; } };
     const vs = days.map(val), present = vs.filter(v => v != null);
     if (!present.length) { s.innerHTML = `<text x="${W / 2}" y="${Hh / 2}" text-anchor="middle">noch keine Daten</text>`; return; }
-    const bands = m.band ? days.map(d => { const h = H[d]; try { return h ? m.band(h) : null; } catch (e) { return null; } }) : [];
+    let bands = m.band ? days.map(d => { const h = H[d]; try { return h ? m.band(h) : null; } catch (e) { return null; } }) : [];
+    if (m.band) { let last = bands.find(Boolean) || null; bands = bands.map(bd => bd ? (last = bd) : last); }
     const refs = m.refGet ? days.map(d => { const h = H[d]; return h ? m.refGet(h) : null; }).filter(Boolean) : [];
     const ref = m.ref != null ? m.ref : refs.length ? refs[refs.length - 1] : null;
     let lo = Math.min(...present, ...(bands.filter(Boolean).map(b => b[0])), ref != null ? ref : Infinity), hi = Math.max(...present, ...(bands.filter(Boolean).map(b => b[1])), ref != null ? ref : -Infinity);
