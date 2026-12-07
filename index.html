@@ -693,7 +693,7 @@ const CORE = (() => {
     const festive = runRows.some(x => ['12-24', '12-31', '01-01'].includes(x.e.d.slice(5)));
     const gpRow = done.get(PLAN.find(r => r.d === GP && r.t === 'Test').key);
     const hs = { sleepBest: 0, greenBest: 0, hrvOk: 0, maxSteps: 0 };
-    { let sc = 0, gc = 0; const days = Object.keys(H).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today).sort();
+    { let sc = 0, gc = 0; const p0 = ds(WK[WIDX[0]].mon), days = Object.keys(H).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= p0 && d <= today).sort();   // Erfolge zählen erst ab Planstart
       let prevDn = null;
       for (const d of days) {
         const h = H[d], n = dn(d), gap = prevDn != null && n - prevDn > 1; prevDn = n;
